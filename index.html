@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ground School</title>
+<meta name="claude:search" content="Ground School is a phone-sized learning app that mixes a scrollable feed of short educational cards and narrated explainer videos with step-by-step courses. You swipe through facts, quick checks, book passages and motivational lines, then take short lessons with questions in aerospace, electrical engineering, maritime rules and navigation, computer engineering, chemistry and nanotechnology, finance, philosophy, Six Sigma, leadership, interview preparation, the FE Mechanical exam, and books and ideas, with spaced review and practice drills. It looks light and beachy: sand background, sea-blue accents, rounded tinted panels. Similar to a microlearning or flashcard app with a social-feed layout.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ground School">
+<meta name="theme-color" content="#F6EFE3">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+  <header id="top">
+    <div class="mark">Ground School</div>
+    <div class="top-r">
+      <button class="icon-btn" data-search="1" aria-label="Search lessons and cards"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.6-4.6"/></svg></button>
+      <button id="streak" data-tab="you" aria-label="Open your progress"></button>
+    </div>
+  </header>
+  <div id="sub"></div>
+  <main id="view" tabindex="-1"></main>
+  <nav id="tabs" aria-label="Sections"></nav>
+  <section id="player" hidden aria-label="Lesson"></section>
+  <section id="sheet" hidden aria-label="Card"></section>
+</div>
+<script src="vendor/katex/katex.min.js"></script>
+<script>
+/* Content registry. Content files call these; app.js reads the result. */
+window.GS={tracks:[],posts:[],bank:{},audio:{},deep:{},
+  deepen:function(key,cards){this.deep[key]=(this.deep[key]||[]).concat(cards)},
+  track:function(t){this.tracks.push(t)},
+  extend:function(id,units,at){var t=this.tracks.filter(function(x){return x.id===id})[0]; if(!t) return; if(at==null) t.units.push.apply(t.units,units); else t.units.splice.apply(t.units,[at,0].concat(units))},
+  addPosts:function(a){this.posts.push.apply(this.posts,a)},
+  addBank:function(id,qs){this.bank[id]=(this.bank[id]||[]).concat(qs)},
+  M:function(q,opts,a,why){return {type:'mcq',q:q,opts:opts,a:a,why:why}},
+  N:function(q,a,unit,why,tol){return {type:'num',q:q,a:a,unit:unit,why:why,tol:tol}},
+  P:function(q,pairs,why){return {type:'pairs',q:q,pairs:pairs,why:why}}};
+</script>
+<script src="content/aerospace.js"></script>
+<script src="content/aerospace-2.js"></script>
+<script src="content/electrical.js"></script>
+<script src="content/electrical-2.js"></script>
+<script src="content/maritime.js"></script>
+<script src="content/literature.js"></script>
+<script src="content/books-2.js"></script>
+<script src="content/chem.js"></script>
+<script src="content/finance.js"></script>
+<script src="content/philosophy.js"></script>
+<script src="content/sixsigma.js"></script>
+<script src="content/leadership.js"></script>
+<script src="content/computer.js"></script>
+<script src="content/interview.js"></script>
+<script src="content/fe-1.js"></script>
+<script src="content/fe-2.js"></script>
+<script src="content/fe-3.js"></script>
+<script src="content/deep-aero.js"></script>
+<script src="content/deep-ee.js"></script>
+<script src="content/deep-sea.js"></script>
+<script src="content/deep-chem.js"></script>
+<script src="content/deep-fin.js"></script>
+<script src="content/deep-phil.js"></script>
+<script src="content/deep-six.js"></script>
+<script src="content/deep-lead.js"></script>
+<script src="content/feed.js"></script>
+<script src="content/feed-2.js"></script>
+<script src="content/feed-3.js"></script>
+<script src="audio/marks.js"></script>
+<script src="figures.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
