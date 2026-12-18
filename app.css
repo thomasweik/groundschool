@@ -9,7 +9,7 @@
   --good:#23826A; --good-bg:#DCF1E9; --bad:#C9523E; --bad-bg:#FBE5E0;
   --aero:#1F78AE; --aero-soft:#E0EFF7; --ee:#A26A08; --ee-soft:#FBEFD3; --sea-t:#12737D; --sea-soft:#D9EFEE;
   --lit:#B5564A; --lit-soft:#F9E5DF; --hist:#8C7350; --hist-soft:#EFE5D3; --math:#4F63AD; --math-soft:#E5E8F6; --fuel:#12466B; --fuel-soft:#DDE9F1;
-  --chem:#3B7A4C; --chem-soft:#DFF0DE; --fin:#6A7518; --fin-soft:#EEF0CF; --phil:#864F7D; --phil-soft:#F3E2EE; --six:#48606F; --six-soft:#E1E8ED; --lead:#B45E26; --lead-soft:#FAE6D4; --comp:#2F5E9E; --comp-soft:#E0E8F5; --fe:#A0463C; --fe-soft:#F8E2DD; --int:#7A5A2E; --int-soft:#F1E7D5;
+  --chem:#3B7A4C; --chem-soft:#DFF0DE; --fin:#6A7518; --fin-soft:#EEF0CF; --phil:#864F7D; --phil-soft:#F3E2EE; --six:#48606F; --six-soft:#E1E8ED; --lead:#B45E26; --lead-soft:#FAE6D4; --comp:#2F5E9E; --comp-soft:#E0E8F5; --fe:#A0463C; --fe-soft:#F8E2DD; --int:#7A5A2E; --int-soft:#F1E7D5; --ppl:#5A52A8; --ppl-soft:#E7E5F6;
   --display:"Bricolage Grotesque",-apple-system,"Helvetica Neue",sans-serif;
   --body:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
   --serif:"New York",ui-serif,"Iowan Old Style",Georgia,serif;
