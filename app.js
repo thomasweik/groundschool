@@ -172,6 +172,20 @@ function dealPlan(extra){
 function todayPlan(){if(!S.plan||S.plan.d!==dayKey(0)) dealPlan(false); return S.plan.keys.filter(function(k){return LESSONS[k]})}
 function groupOf(tid){for(var i=0;i<GROUPS.length;i++) if(GROUPS[i].tracks.indexOf(tid)>=0) return GROUPS[i].name; return ''}
 function nextInPlan(){var ks=todayPlan().filter(function(k){return !S.done[k]}); return ks.length?LESSONS[ks[0]]:null}
+/* All topics sequentially: one lesson from each course in turn, in the order of the Courses tab, for as long
+   as you keep going. S.seq.last is the course the run served last, so it picks up where it stopped.
+   A finished course is skipped. A new course in GS.tracks joins the rotation with no change here. */
+function seqNext(){
+  var ts=GS.tracks, n=ts.length, at=-1, i, l;
+  if(S.seq) for(i=0;i<n;i++) if(ts[i].id===S.seq.last) at=i;
+  for(i=1;i<=n;i++){l=nextLesson(ts[(at+i+n)%n].id); if(l) return l}
+  return null;
+}
+function seqBoxHTML(){
+  var l=seqNext(); if(!l) return '';
+  var dots=GS.tracks.map(function(t){return '<i'+(t===l.track?' class="on"':nextLesson(t.id)?'':' class="out"')+' style="background:'+tc(t.id)+'"></i>'}).join('');
+  return '<button class="seqbox" data-seq="1" style="'+tint(l.track.id)+'"><strong>All topics sequentially</strong><span class="go">Start</span><small>Next: '+l.track.name+' · '+esc(l.title)+'</small><span class="seq-dots" aria-hidden="true">'+dots+'</span></button>';
+}
 function fuelOfDay(){var f=GS.posts.filter(function(p){return p.type==='fuel'}), d=new Date(); return f.length?f[(d.getFullYear()*372+d.getMonth()*31+d.getDate())%f.length]:null}
 function renderToday(){
   sub.innerHTML='';
@@ -181,7 +195,7 @@ function renderToday(){
   var left=ORDER.filter(function(k){return !S.done[k]}).length, per=perDay(), days=Math.ceil(left/per), weeks=Math.max(1,Math.round(days/7));
   var vid=GS.posts.filter(function(p){return p.type==='video'&&!S.vids[p.id]})[0]||GS.posts.filter(function(p){return p.type==='video'})[0];
   var wk=''; for(var i=6;i>=0;i--){var d=new Date(); d.setDate(d.getDate()-i); wk+='<span class="'+(S.days[dayKey(i)]?'on':'')+(i===0?' now':'')+'">'+d.toLocaleDateString(undefined,{weekday:'narrow'})+'</span>'}
-  var html='<div class="page"><div class="hello"><h1>'+hi+'.</h1><p>'+new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})+'</p></div>'+
+  var html='<div class="page"><div class="hello"><h1>'+hi+'.</h1><p>'+new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'})+'</p></div>'+seqBoxHTML()+
   '<div class="card goal"><div class="ring" role="img" aria-label="'+xp+' of '+GOAL+' XP today"><svg viewBox="0 0 92 92" width="92" height="92"><circle cx="46" cy="46" r="38" fill="none" stroke="var(--line)" stroke-width="9"/><circle cx="46" cy="46" r="38" fill="none" stroke="var(--sea)" stroke-width="9" stroke-linecap="round" class="ring-arc" style="--to:'+(C*pct).toFixed(1)+';--c:'+C.toFixed(1)+'" stroke-dasharray="'+(C*pct).toFixed(1)+' '+C.toFixed(1)+'"/></svg><b>'+xp+'</b></div><div><h2>'+(xp>=GOAL?'Goal met':'Today’s goal: '+GOAL+' XP')+'</h2><p>'+(xp>=GOAL?'Anything more is a bonus.':'Today’s session plus a short review gets you there.')+'</p><div class="week7" role="img" aria-label="Days active this week">'+wk+'</div></div></div>';
   html+='<div class="session"><div class="sess-h"><h2>Today’s session</h2><p>'+(plan.length?doneN+' of '+plan.length+' done. One lesson from each group. In each group, the course furthest behind goes next.':'Every lesson in every course is finished.')+'</p></div>'+
     '<div class="list">'+plan.map(function(k){var l=LESSONS[k], dn=!!S.done[k], first=nx&&nx.key===k;
@@ -286,7 +300,8 @@ function begin(o){
   P={o:o,steps:steps,n:steps.length,i:0,res:{},nc:(o.cards||[]).length};
   player.hidden=false; player.setAttribute('style',tint(o.tint)); player.className=o.serif?'serif':''; paintStep();
 }
-function openLesson(key){var L=LESSONS[key]; if(!L) return; begin({kind:'lesson',L:L,title:L.title,tint:L.track.id,serif:L.track.serif,cards:L.cards,qids:L.qs.map(function(q,i){return key+'#'+i})})}
+function openLesson(key,seq){var L=LESSONS[key]; if(!L) return; begin({kind:'lesson',seq:!!seq,L:L,title:L.title,tint:L.track.id,serif:L.track.serif,cards:L.cards,qids:L.qs.map(function(q,i){return key+'#'+i})})}
+function openSeq(){var l=seqNext(); if(l) openLesson(l.key,true)}
 function openReview(){var ids=shuffle(dueList(),rng(dayKey(0)+'r')).slice(0,10); if(!ids.length){go('practice'); return} begin({kind:'review',title:'Daily review',tint:'aero',qids:ids})}
 function openDrill(tid){var t=trackOf(tid), ids=shuffle(Object.keys(QS).filter(function(k){return QS[k].track===t}),rng(tid+Date.now())).slice(0,10); begin({kind:'drill',title:t.practice||t.name+' practice',tint:tid,track:t,qids:ids})}
 function closeLesson(){killFigs('player'); player.hidden=true; player.innerHTML=''; P=null; if(tab!=='feed') go(tab,true)}
@@ -361,9 +376,11 @@ function finish(){
     if(first){if(S.newl.d!==dayKey(0)) S.newl={d:dayKey(0),n:0}; S.newl.n++}
     S.done[L.key]={d:dayKey(0)};
     ids.forEach(function(id){if(!S.rev[id]){var b=P.res[id]?2:1; S.rev[id]={b:b,due:dayKey(-GAPS[b-1])}}});
-    var nx=nextInPlan(), inPlan=!!nx; if(!nx){var after=ORDER.slice(ORDER.indexOf(L.key)+1).filter(function(k){return LESSONS[k].track===L.track&&!S.done[k]})[0]; nx=after?LESSONS[after]:null}
-    title=L.title; rows='<tr><td>Right on the first try</td><td>'+right+' of '+ids.length+'</td></tr><tr><td>Added to your review rotation</td><td>'+ids.length+' questions</td></tr>';
-    btns=nx?'<button class="btn ghost wide" data-pl="close">Done</button><button class="btn" data-lesson="'+nx.key+'">'+(inPlan?'Next today: ':'Next: ')+esc(nx.title)+'</button>':'<button class="btn" data-pl="close">Done</button>';
+    var nx, inPlan=false;
+    if(o.seq){S.seq={last:L.track.id}; nx=seqNext()}
+    else {nx=nextInPlan(); inPlan=!!nx} if(!o.seq&&!nx){var after=ORDER.slice(ORDER.indexOf(L.key)+1).filter(function(k){return LESSONS[k].track===L.track&&!S.done[k]})[0]; nx=after?LESSONS[after]:null}
+    title=L.title; rows='<tr><td>Right on the first try</td><td>'+right+' of '+ids.length+'</td></tr><tr><td>Added to your review rotation</td><td>'+ids.length+' questions</td></tr>'+(o.seq&&nx?'<tr><td>Next course</td><td>'+nx.track.name+'</td></tr>':'');
+    btns=nx?'<button class="btn ghost wide" data-pl="close">Done</button><button class="btn" '+(o.seq?'data-seq="1"':'data-lesson="'+nx.key+'"')+'>'+(inPlan?'Next today: ':'Next: ')+esc(nx.title)+'</button>':'<button class="btn" data-pl="close">Done</button>';
   } else {
     gained=right*2+(o.kind==='review'?4:2); title=o.title; var left=dueList().length;
     rows='<tr><td>Right on the first try</td><td>'+right+' of '+ids.length+'</td></tr>'+(o.kind==='review'?'<tr><td>Still due today</td><td>'+left+'</td></tr>':'');
@@ -426,6 +443,7 @@ document.addEventListener('click',function(e){
   if(d.filter){filter=d.filter; deal=0; go('feed'); return}
   if(d.deal){deal++; go('feed'); return}
   if(d.track){S.track=d.track; save(); go('courses'); return}
+  if(d.seq){openSeq(); return}
   if(d.lesson){openLesson(d.lesson); return}
   if(d.review){openReview(); return}
   if(d.drill){openDrill(d.drill); return}

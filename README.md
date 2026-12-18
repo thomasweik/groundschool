@@ -55,6 +55,7 @@ Open the app once while online and it picks up the new version. Close and reopen
 Copy the shape of any file in `content/`, give the track a new `id`, add a `<script>` line for it in
 `index.html`, and add a color pair for that id in `app.css` (`--id` and `--id-soft`).
 To have it appear in the daily plan, add its id to one of the `GROUPS` in `app.js`.
+It joins the "All topics sequentially" run on the Today screen by itself, in the order the files are listed in `index.html`.
 
 ## Notes
 
