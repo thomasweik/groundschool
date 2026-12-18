@@ -199,7 +199,7 @@ function renderToday(){
   '<div class="card goal"><div class="ring" role="img" aria-label="'+xp+' of '+GOAL+' XP today"><svg viewBox="0 0 92 92" width="92" height="92"><circle cx="46" cy="46" r="38" fill="none" stroke="var(--line)" stroke-width="9"/><circle cx="46" cy="46" r="38" fill="none" stroke="var(--sea)" stroke-width="9" stroke-linecap="round" class="ring-arc" style="--to:'+(C*pct).toFixed(1)+';--c:'+C.toFixed(1)+'" stroke-dasharray="'+(C*pct).toFixed(1)+' '+C.toFixed(1)+'"/></svg><b>'+xp+'</b></div><div><h2>'+(xp>=GOAL?'Goal met':'Today’s goal: '+GOAL+' XP')+'</h2><p>'+(xp>=GOAL?'Anything more is a bonus.':'Today’s session plus a short review gets you there.')+'</p><div class="week7" role="img" aria-label="Days active this week">'+wk+'</div></div></div>';
   html+='<div class="session"><div class="sess-h"><h2>Today’s session</h2><p>'+(plan.length?doneN+' of '+plan.length+' done. One lesson from each group. In each group, the course furthest behind goes next.':'Every lesson in every course is finished.')+'</p></div>'+
     '<div class="list">'+plan.map(function(k){var l=LESSONS[k], dn=!!S.done[k], first=nx&&nx.key===k;
-      return '<button class="rowcard sess'+(dn?' done':'')+(first?' first':'')+'" data-lesson="'+k+'" style="'+tint(l.track.id)+'"><span class="dotc">'+(dn?ic('check',22,2.6):l.num)+'</span><span><small>'+groupOf(l.track.id)+' · '+l.track.name+'</small><strong>'+esc(l.title)+'</strong><small>'+(dn?'Done':mins(l)+' min · level '+l.level)+'</small></span>'+(first?'<span class="go">Start</span>':'')+'</button>'}).join('')+'</div>'+
+      return '<button class="rowcard sess'+(dn?' done':'')+(first?' first':'')+'" data-lesson="'+k+'" data-from="plan" style="'+tint(l.track.id)+'"><span class="dotc">'+(dn?ic('check',22,2.6):l.num)+'</span><span><small>'+groupOf(l.track.id)+' · '+l.track.name+'</small><strong>'+esc(l.title)+'</strong><small>'+(dn?'Done':mins(l)+' min · level '+l.level)+'</small></span>'+(first?'<span class="go">Start</span>':'')+'</button>'}).join('')+'</div>'+
     (plan.length&&doneN===plan.length&&left?'<button class="btn ghost" data-more="1">Session done. Deal another round</button>':'')+
     '<div class="pace" role="group" aria-label="Lessons per day"><span>Pace</span>'+[[1,'1 a day'],[3,GROUPS.length+' a day'],[6,(2*GROUPS.length)+' a day']].map(function(o){return '<button class="chip" data-pace="'+o[0]+'" aria-pressed="'+(pace()===o[0])+'">'+o[1]+'</button>'}).join('')+'</div>'+
     (left?'<p class="finishline">'+left+' lessons to go. At this pace: about '+(days<14?days+' days':weeks+' weeks')+'.</p>':'')+'</div>';
@@ -279,7 +279,7 @@ function renderCourses(){
   view.innerHTML='<div style="'+tint(t.id)+'"><div class="hero"><h1>'+t.name+'</h1><p>'+esc(t.blurb)+'</p><div class="row"><div class="meter" role="img" aria-label="'+st.d+' of '+st.n+' lessons complete"><i style="width:'+(st.d/st.n*100)+'%"></i></div><span>'+st.d+' of '+st.n+' · about '+(total/60).toFixed(1)+' h</span></div></div>'+
   t.units.map(function(u,ui){var ud=u.lessons.filter(function(l){return S.done[l.key]}).length;
     return '<section class="unit"><div class="unit-h"><div><span class="eyebrow">Unit '+(ui+1)+'</span><h2>'+esc(u.name)+'</h2></div><span>'+ud+' of '+u.lessons.length+'</span></div><ol class="path">'+u.lessons.map(function(l,i){var done=!!S.done[l.key], nx=nl&&nl.key===l.key;
-      return '<li><button class="stop'+(done?' done':'')+(nx?' next':'')+'" data-lesson="'+l.key+'" style="--dx:'+DX[(i+ui*3)%8]+'px"><span class="node">'+(done?ic('check',30,2.6):l.num)+'</span><strong>'+esc(l.title)+'</strong><small>'+(nx?'Start · ':'')+mins(l)+' min · level '+l.level+'</small></button></li>'}).join('')+'</ol></section>'}).join('')+'<div class="pad"></div></div>';
+      return '<li><button class="stop'+(done?' done':'')+(nx?' next':'')+'" data-lesson="'+l.key+'" data-from="course" style="--dx:'+DX[(i+ui*3)%8]+'px"><span class="node">'+(done?ic('check',30,2.6):l.num)+'</span><strong>'+esc(l.title)+'</strong><small>'+(nx?'Start · ':'')+mins(l)+' min · level '+l.level+'</small></button></li>'}).join('')+'</ol></section>'}).join('')+'<div class="pad"></div></div>';
 }
 
 /* ---------- practice ---------- */
@@ -300,8 +300,12 @@ function begin(o){
   P={o:o,steps:steps,n:steps.length,i:0,res:{},nc:(o.cards||[]).length};
   player.hidden=false; player.setAttribute('style',tint(o.tint)); player.className=o.serif?'serif':''; paintStep();
 }
-function openLesson(key,seq){var L=LESSONS[key]; if(!L) return; begin({kind:'lesson',seq:!!seq,L:L,title:L.title,tint:L.track.id,serif:L.track.serif,cards:L.cards,qids:L.qs.map(function(q,i){return key+'#'+i})})}
-function openSeq(){var l=seqNext(); if(l) openLesson(l.key,true)}
+/* from: where the lesson was opened, so its finish screen keeps going in the same place.
+   'seq' = the All topics sequentially box, 'plan' = today's session, 'course' = a course page.
+   Anything else (feed, search) counts as today's session if the lesson is in it, otherwise as its course. */
+function openLesson(key,from){var L=LESSONS[key]; if(!L) return; if(from!=='seq'&&from!=='plan'&&from!=='course') from=todayPlan().indexOf(key)>=0?'plan':'course'; begin({kind:'lesson',from:from,seq:from==='seq',L:L,title:L.title,tint:L.track.id,serif:L.track.serif,cards:L.cards,qids:L.qs.map(function(q,i){return key+'#'+i})})}
+function openSeq(){var l=seqNext(); if(l) openLesson(l.key,'seq')}
+function nextInCourse(L){var ks=ORDER.filter(function(k){return LESSONS[k].track===L.track&&!S.done[k]}), i=ORDER.indexOf(L.key), after=ks.filter(function(k){return ORDER.indexOf(k)>i})[0]; return LESSONS[after||ks[0]]||null}
 function openReview(){var ids=shuffle(dueList(),rng(dayKey(0)+'r')).slice(0,10); if(!ids.length){go('practice'); return} begin({kind:'review',title:'Daily review',tint:'aero',qids:ids})}
 function openDrill(tid){var t=trackOf(tid), ids=shuffle(Object.keys(QS).filter(function(k){return QS[k].track===t}),rng(tid+Date.now())).slice(0,10); begin({kind:'drill',title:t.practice||t.name+' practice',tint:tid,track:t,qids:ids})}
 function closeLesson(){killFigs('player'); player.hidden=true; player.innerHTML=''; P=null; if(tab!=='feed') go(tab,true)}
@@ -376,11 +380,13 @@ function finish(){
     if(first){if(S.newl.d!==dayKey(0)) S.newl={d:dayKey(0),n:0}; S.newl.n++}
     S.done[L.key]={d:dayKey(0)};
     ids.forEach(function(id){if(!S.rev[id]){var b=P.res[id]?2:1; S.rev[id]={b:b,due:dayKey(-GAPS[b-1])}}});
-    var nx, inPlan=false;
-    if(o.seq){S.seq={last:L.track.id}; nx=seqNext()}
-    else {nx=nextInPlan(); inPlan=!!nx} if(!o.seq&&!nx){var after=ORDER.slice(ORDER.indexOf(L.key)+1).filter(function(k){return LESSONS[k].track===L.track&&!S.done[k]})[0]; nx=after?LESSONS[after]:null}
-    title=L.title; rows='<tr><td>Right on the first try</td><td>'+right+' of '+ids.length+'</td></tr><tr><td>Added to your review rotation</td><td>'+ids.length+' questions</td></tr>'+(o.seq&&nx?'<tr><td>Next course</td><td>'+nx.track.name+'</td></tr>':'');
-    btns=nx?'<button class="btn ghost wide" data-pl="close">Done</button><button class="btn" '+(o.seq?'data-seq="1"':'data-lesson="'+nx.key+'"')+'>'+(inPlan?'Next today: ':'Next: ')+esc(nx.title)+'</button>':'<button class="btn" data-pl="close">Done</button>';
+    var nx, inPlan=false, from=o.from||'plan', cst;
+    if(from==='seq'){S.seq={last:L.track.id}; nx=seqNext()}
+    else if(from==='plan'){nx=nextInPlan(); inPlan=!!nx; if(!nx){nx=nextInCourse(L); from='course'}}
+    else nx=nextInCourse(L);
+    if(from==='course') cst=trackStats(L.track);
+    title=L.title; rows='<tr><td>Right on the first try</td><td>'+right+' of '+ids.length+'</td></tr><tr><td>Added to your review rotation</td><td>'+ids.length+' questions</td></tr>'+(o.seq&&nx?'<tr><td>Next course</td><td>'+nx.track.name+'</td></tr>':'')+(cst?'<tr><td>'+L.track.name+'</td><td>'+(cst.d===cst.n?'All '+cst.n+' lessons done':cst.d+' of '+cst.n+' done')+'</td></tr>':'');
+    btns=nx?'<button class="btn ghost wide" data-pl="close">Done</button><button class="btn" '+(o.seq?'data-seq="1"':'data-lesson="'+nx.key+'" data-from="'+from+'"')+'>'+(inPlan?'Next today: ':'Next: ')+esc(nx.title)+'</button>':'<button class="btn" data-pl="close">Done</button>';
   } else {
     gained=right*2+(o.kind==='review'?4:2); title=o.title; var left=dueList().length;
     rows='<tr><td>Right on the first try</td><td>'+right+' of '+ids.length+'</td></tr>'+(o.kind==='review'?'<tr><td>Still due today</td><td>'+left+'</td></tr>':'');
@@ -444,7 +450,7 @@ document.addEventListener('click',function(e){
   if(d.deal){deal++; go('feed'); return}
   if(d.track){S.track=d.track; save(); go('courses'); return}
   if(d.seq){openSeq(); return}
-  if(d.lesson){openLesson(d.lesson); return}
+  if(d.lesson){openLesson(d.lesson,d.from); return}
   if(d.review){openReview(); return}
   if(d.drill){openDrill(d.drill); return}
   if(d.post){openPost(d.post); return}
