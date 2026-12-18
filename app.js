@@ -21,7 +21,7 @@ function addXP(n){S.xp+=n; S.days[dayKey(0)]=(S.days[dayKey(0)]||0)+n; save(); p
 
 /* ---------- content index ---------- */
 var LESSONS={}, ORDER=[], QS={};
-GS.tracks.forEach(function(t){var n=0; t.units.forEach(function(u){u.lessons.forEach(function(l){l.key=t.id+'/'+l.id; l.track=t; l.unit=u; l.num=++n; if(GS.deep[l.key]){l.cards=l.cards.concat(GS.deep[l.key].map(function(c){c.deep=true; return c}))} LESSONS[l.key]=l; ORDER.push(l.key); l.qs.forEach(function(q,i){QS[l.key+'#'+i]={q:q,track:t,lesson:l}})})})});
+GS.tracks.forEach(function(t){var n=0; t.units.forEach(function(u){u.lessons.forEach(function(l){l.key=t.id+'/'+l.id; l.track=t; l.unit=u; l.num=++n; if(GS.deep[l.key]){l.cards=l.cards.concat(GS.deep[l.key].map(function(c){c.deep=true; return c}))} var fm=GS.figs&&GS.figs[l.key]; if(fm) l.cards.forEach(function(c,i){var f=fm[i]; if(f&&!c.fig){c.fig=f; if(f.cap&&!c.cap) c.cap=f.cap}}); LESSONS[l.key]=l; ORDER.push(l.key); l.qs.forEach(function(q,i){QS[l.key+'#'+i]={q:q,track:t,lesson:l}})})})});
 Object.keys(GS.bank).forEach(function(id){var t=GS.tracks.filter(function(x){return x.id===id})[0]; GS.bank[id].forEach(function(q,i){QS[id+'/bank#'+i]={q:q,track:t}})});
 var POSTS={}; GS.posts.forEach(function(p){POSTS[p.id]=p});
 function trackOf(id){return GS.tracks.filter(function(x){return x.id===id})[0]}

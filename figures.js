@@ -52,7 +52,9 @@ function arrow(g,x1,y1,x2,y2,col,lw){
   g.beginPath(); g.moveTo(x1,y1); g.lineTo(x2,y2); g.stroke();
   g.beginPath(); g.moveTo(x2,y2); g.lineTo(x2-s*Math.cos(a-.45),y2-s*Math.sin(a-.45)); g.lineTo(x2-s*Math.cos(a+.45),y2-s*Math.sin(a+.45)); g.closePath(); g.fill(); g.restore();
 }
-function text(g,s,x,y,col,align,font){g.font=font||FONT; g.fillStyle=col; g.textAlign=align||'left'; g.fillText(s,x,y)}
+function text(g,s,x,y,col,align,font){g.font=font||FONT; g.fillStyle=col; var al=align||'left', w=g.canvas.clientWidth||0, tw=w?g.measureText(s).width:0;
+  if(w&&tw<w-6&&!(g.getTransform&&g.getTransform().b)){if(al==='left') x=Math.max(3,Math.min(x,w-3-tw)); else if(al==='right') x=Math.min(w-3,Math.max(x,3+tw)); else x=Math.max(3+tw/2,Math.min(x,w-3-tw/2))}
+  g.textAlign=al; g.fillText(s,x,y)}
 function dot(g,x,y,r,col){g.fillStyle=col; g.beginPath(); g.arc(x,y,r,0,7); g.fill()}
 
 /* ---------- wing, angle of attack, stall ---------- */
@@ -589,5 +591,6 @@ var SVG={
 };
 FIG.svg=function(el,o){el.insertAdjacentHTML('afterbegin',SVG[o.s]||''); return {destroy:function(){}}};
 
-window.FIG={mount:function(el,o,ext){try{return (FIG[o.n]||FIG.svg)(el,o,ext)}catch(e){el.textContent='This diagram could not be drawn.'; return {destroy:function(){}}}}};
+window.FIG={mount:function(el,o,ext){try{return (FIG[o.n]||FIG.svg)(el,o,ext)}catch(e){el.textContent='This diagram could not be drawn.'; return {destroy:function(){}}}},
+  add:function(n,f){FIG[n]=f}, has:function(n){return !!FIG[n]}, names:function(){return Object.keys(FIG)}, kit:{canvas:canvas,slider:slider,text:text,arrow:arrow,dot:dot,sstep:sstep,pick:pick,plot:plot}};
 })();
