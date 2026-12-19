@@ -1158,3 +1158,71 @@ R('fin_waterfall',214,function(g,w,H,t,C){
   text(g,E<=40?'Under 40M: investors are repaid first.':E<=100?'40M to 100M: common gets what is left over.':'Over 100M: investors convert and take 40%.',w/2,H-6,C.ink,'center');
 },'A company sale price sweeping from zero to 200 million. Investors with a 40 million preference are repaid first, so common shareholders receive nothing below 40 million and less than their percentage until 100 million.');
 })();
+
+/* ================= phil ================= */
+/* Figures for the added philosophy lessons: the regress trilemma, Achilles and the tortoise, the heap. */
+(function(){
+'use strict';
+var FIG=window.FIG,K=FIG.kit,text=K.text,arrow=K.arrow,ss=K.sstep,R=K.R,ln=K.ln,rr=K.rr,ci=K.ci,A=K.A,wt=K.wt,tag=K.tag,pp=K.pp,sw=K.sw,rn=K.rn,fx=K.fx,along=K.along,FB=K.FB;
+var PI=Math.PI,abs=Math.abs,min=Math.min,max=Math.max,floor=Math.floor,round=Math.round;
+
+/* Agrippa's trilemma: a chain of reasons runs on forever, circles back, or stops at an unsupported claim. */
+R('phil_trilemma',196,function(g,w,H,t,C){
+  var cw=w/3,bw=min(84,cw-26),bh=24,ys=[28,66,104],s=floor(t/0.9)%4,i,c,x;
+  var heads=['Never ends','Circles back','Just stops'];
+  for(c=0;c<3;c++){
+    x=cw*c+cw/2-(c===1?8:0);
+    text(g,heads[c],cw*c+cw/2,H-8,C.ink,'center',FB);
+    for(i=0;i<2;i++) arrow(g,x,ys[i+1]-bh/2-1,x,ys[i]+bh/2+2,C.muted,1.5);
+    if(c===0){
+      tag(g,'Claim',x,ys[0],bw,bh,s===0,C);tag(g,'Reason',x,ys[1],bw,bh,s===1,C);tag(g,'Its reason',x,ys[2],bw,bh,s===2,C);
+      arrow(g,x,ys[2]+bh/2+16,x,ys[2]+bh/2+2,C.muted,1.5);
+      for(i=0;i<3;i++) ci(g,x,ys[2]+bh/2+24+i*8,2.2,s===3?C.accent:C.muted);
+    }else if(c===1){
+      var k=s%3;tag(g,'Claim',x,ys[0],bw,bh,k===0,C);tag(g,'Reason',x,ys[1],bw,bh,k===1,C);tag(g,'Its reason',x,ys[2],bw,bh,k===2,C);
+      var lx=x+bw/2+12,col=s===3?C.accent:C.bad;
+      ln(g,[[x+bw/2+2,ys[0]],[lx,ys[0]],[lx,ys[2]]],col,1.8);arrow(g,lx,ys[2],x+bw/2+2,ys[2],col,1.8);
+      text(g,'rests on the claim',cw*1.5,ys[2]+bh/2+22,C.muted,'center');
+    }else{
+      var m=min(s,2);tag(g,'Claim',x,ys[0],bw,bh,m===0,C);tag(g,'Reason',x,ys[1],bw,bh,m===1,C);
+      rr(g,x-bw/2,ys[2]-bh/2,bw,bh,9,m===2?C.warm:C.paper,C.warm,1.8);text(g,'Assumed',x,ys[2]+4,m===2?'#fff':C.ink,'center');
+      ln(g,[[x-bw/2+6,ys[2]+bh/2+10],[x+bw/2-6,ys[2]+bh/2+10]],C.warm,2,[3,4]);
+      text(g,'nothing under it',x,ys[2]+bh/2+26,C.muted,'center');
+    }
+  }
+  ln(g,[[cw,10],[cw,H-26]],C.line,1,[2,5]);ln(g,[[2*cw,10],[2*cw,H-26]],C.line,1,[2,5]);
+},'Three ways a chain of reasons can end: it runs on forever, it circles back to the claim, or it stops at something assumed');
+
+/* Zeno: Achilles at 10 m/s chases a tortoise at 1 m/s with a 100 m start. */
+R('phil_zeno',196,function(g,w,H,t,C){
+  var L=16,Rt=w-16,X=function(m){return L+(Rt-L)*m/122},p=sw(t,13),ts=min(1,p/0.72)*12,a=10*ts,b=100+ts,gap=b-a;
+  var yA=62,yT=96,done=gap<=0;
+  text(g,'Time '+ts.toFixed(1)+' s',L,16,C.ink,'left',FB);
+  text(g,done?'Achilles is ahead':'Gap '+(gap>=10?gap.toFixed(0):gap.toFixed(1))+' m',Rt,16,done?C.accent:C.ink,'right',FB);
+  ln(g,[[L,yA],[Rt,yA]],C.line,2);ln(g,[[L,yT],[Rt,yT]],C.line,2);
+  [[100,'100 m'],[110,'110']].forEach(function(d){var on=a>=d[0];ln(g,[[X(d[0]),yA-8],[X(d[0]),yT+8]],on?C.accent:C.muted,1.2,[3,3]);text(g,d[1],X(d[0])-(d[0]===100?3:-3),yT+22,on?C.ink:C.muted,d[0]===100?'right':'left')});
+  ln(g,[[X(0),yA-6],[X(0),yT+6]],C.muted,1.2);text(g,'0',X(0),yT+22,C.muted,'left');
+  text(g,'Achilles, 10 m/s',L,yA-14,C.accent,'left');text(g,'Tortoise, 1 m/s',L,yT-12,C.muted,'left');
+  ci(g,X(a),yA,7,C.accent);ci(g,X(b),yT,6,C.warm);
+  var st=[[100,'100'],[110,'+ 10'],[111,'+ 1'],[111.1,'+ 0.1 \u2026']],bw=(w-2*L-3*6)/4;
+  st.forEach(function(d,i){var on=a>=d[0],x=L+i*(bw+6);rr(g,x,138,bw,22,7,on?C.accent:C.paper,on?null:C.line);text(g,d[1],x+bw/2,153,on?'#fff':C.ink,'center')});
+  text(g,done?'Level at 111.1 m, after 11.1 s':'Stages to finish, in meters: each a tenth of the last',w/2,H-8,C.muted,'center');
+},'Achilles closes on a tortoise: each catch-up stage is a tenth of the one before, and he draws level at 111.1 meters after 11.1 seconds');
+
+/* The heap: grains are removed one by one and no single grain marks the change. */
+var GR=(function(){var a=[],r,j,n,Rw=15;for(r=0;r<Rw;r++){n=Rw-r;for(j=0;j<n;j++){var off=j-(n-1)/2;a.push({r:r,off:off,k:r+abs(off)+r*0.01+abs(off)*0.001})}}a.sort(function(p,q){return p.k-q.k});return a})();
+R('phil_heap',196,function(g,w,H,t,C){
+  var p=pp(t,16),N=max(1,round(120-119*p)),cx=w*0.3,base=118,i,d;
+  ln(g,[[cx-66,base+5],[cx+66,base+5]],C.line,2);
+  for(i=0;i<N;i++){d=GR[i];ci(g,cx+d.off*7.6,base-d.r*6.6,3.3,C.warm)}
+  var tx=w*0.62;
+  text(g,String(N),tx,52,C.ink,'left','700 30px -apple-system, BlinkMacSystemFont, sans-serif');
+  text(g,N===1?'grain':'grains',tx,70,C.muted,'left');
+  text(g,N>=75?'Surely a heap':N<=3?'Surely not a heap':'A heap? Hard to say',tx,94,N>=75||N<=3?C.ink:C.accent,'left',FB);
+  text(g,'One grain less never',tx,114,C.muted,'left');text(g,'seems to matter',tx,128,C.muted,'left');
+  var x0=16,x1=w-16,y=148,n=36,sw2=(x1-x0)/n;
+  for(i=0;i<n;i++)(function(i){A(g,0.08+0.9*i/(n-1),function(){rr(g,x0+i*sw2,y,sw2+0.6,10,0,C.accent)})})(i);
+  var mx=x0+(x1-x0)*(N-1)/119;g.fillStyle=C.ink;g.beginPath();g.moveTo(mx,y-2);g.lineTo(mx-5,y-10);g.lineTo(mx+5,y-10);g.closePath();g.fill();
+  text(g,'Not a heap',x0,H-12,C.muted,'left');text(g,'Heap',x1,H-12,C.muted,'right');text(g,'no sharp line',w/2,H-12,C.ink,'center');
+},'A pile of sand losing grains one at a time: it is clearly a heap at the start and clearly not at the end, with no single grain marking the change');
+})();
