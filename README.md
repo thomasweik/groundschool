@@ -45,6 +45,7 @@ Open the app once while online and it picks up the new version. Close and reopen
 | `app.js`, `app.css` | The app: screens, lesson player, plan, review. |
 | `figures.js` | Animated and interactive diagrams. |
 | `content/` | All lessons and feed cards. One file per subject. |
+| `content/more-*.js`, `figures-more.js` | Later units added to the end of a course, and the diagrams they use. |
 | `audio/` | Narration for the videos, and `marks.js` with scene timings. |
 | `icons/`, `manifest.webmanifest`, `sw.js` | Home Screen icon and offline support. |
 | `tools/make-audio.py` | Regenerates narration from the video scripts (needs Piper and ffmpeg). |
