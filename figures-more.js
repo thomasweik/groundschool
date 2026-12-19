@@ -536,3 +536,328 @@ R('sea_cyclone',228,function(g,w,H,t,C){
   text(g,'Northern Hemisphere: wind circles counterclockwise',w/2,H-6,C.muted,'center');
 },'A tropical cyclone seen from above in the Northern Hemisphere, with the dangerous semicircle on the right of its track');
 })();
+
+/* ================= int ================= */
+/* Figures for the added Interview Prep units: the V model, position tolerance zones and MMC bonus, and stability margins on a Bode plot. */
+(function(){
+'use strict';
+var FIG=window.FIG,K=FIG.kit,text=K.text,arrow=K.arrow,ss=K.sstep,R=K.R,ln=K.ln,rr=K.rr,ci=K.ci,A=K.A,wt=K.wt,tag=K.tag,pp=K.pp,sw=K.sw,rn=K.rn,fx=K.fx,along=K.along,FB=K.FB;
+var PI=Math.PI,TAU=PI*2,sin=Math.sin,cos=Math.cos,abs=Math.abs,min=Math.min,max=Math.max,floor=Math.floor,sqrt=Math.sqrt,atan=Math.atan,log10=function(v){return Math.log(v)/Math.LN10};
+
+/* ---------- the V model: break down on the left, build, check upward on the right ---------- */
+R('int_vee',214,function(g,w,H,t,C){
+  var Lf=['Need','System requirements','Subsystem design','Part design'],Rt=['Validation','System verification','Integration tests','Part checks'],
+    say=['Does it do what the user needed?','Does the system meet every requirement?','Do the pieces work together?','Does each part match its drawing?'],
+    bw=min(98,w*.29),st=max(6,min(19,(w/2-14-bw-4)/3)),k=floor(t/1.25)%9,lvl=k>4?8-k:-1,i,
+    xl=function(i){return 4+bw/2+i*st},y=function(i){return 18+i*37},yb=y(4)-1;
+  ln(g,[[xl(0),y(0)],[xl(3),y(3)],[w/2,yb],[w-xl(3),y(3)],[w-xl(0),y(0)]],C.line,3);
+  for(i=0;i<4;i++){var a=xl(i)+bw/2+3,b=w-xl(i)-bw/2-3,on=i===lvl;
+    if(on){arrow(g,b,y(i),a,y(i),C.accent,2.2)}else ln(g,[[a,y(i)],[b,y(i)]],C.muted,1.2,[4,4]);
+    tag(g,Lf[i],xl(i),y(i),bw,30,k===i||on,C);tag(g,Rt[i],w-xl(i),y(i),bw,30,on,C)}
+  tag(g,'Build',w/2,yb,min(76,bw),26,k===4,C);
+  text(g,k<4?'Going down: each level is split into the next':k===4?'The parts are made':say[lvl],w/2,H-6,k>4?C.accent:C.muted,'center');
+},'The V model: a need is broken down into requirements, subsystems and parts on the left, the parts are built at the bottom, and each level is checked against its partner on the way back up the right');
+
+/* ---------- position tolerance: round zone against square zone, and the MMC bonus ---------- */
+R('int_poszone',206,function(g,w,H,t,C,o){
+  var cx=min(w*.31,106),cy=92,i,lx;
+  if(o.s==='mmc'){
+    var p=pp(t,8),Rb=30,c=4+8*p,Rh=Rb+c,th=t*1.5,hx=cx+c*cos(th),hy=cy+c*sin(th);
+    rr(g,cx-64,cy-62,128,124,6,C.line,C.ink,1.6);
+    ci(g,hx,hy,Rh,C.paper,C.ink,2);
+    ci(g,cx,cy,Rb,C.muted);
+    g.setLineDash([3,3]);ci(g,cx,cy,c,null,C.paper,1.6);g.setLineDash([]);
+    ci(g,hx,hy,3,C.accent);
+    ln(g,[[cx-5,cy],[cx+5,cy]],C.paper,1.4);ln(g,[[cx,cy-5],[cx,cy+5]],C.paper,1.4);
+    lx=cx+64+12;
+    text(g,'Hole size',lx,46,C.muted);text(g,'\u2300 '+(10+.2*p).toFixed(2),lx,64,C.ink,'left',FB);
+    text(g,'Position allowed',lx,90,C.muted);text(g,'\u2300 '+(.1+.2*p).toFixed(2),lx,108,C.accent,'left',FB);
+    ci(g,lx+4,130,4,C.muted);text(g,'Largest bolt',lx+13,134,C.ink);
+    ci(g,lx+4,148,3,C.accent);text(g,'Hole center',lx+13,152,C.ink);
+    text(g,'A bigger hole clears the bolt from farther off center.',w/2,H-6,C.muted,'center');
+    return;
+  }
+  var a=40,Rz=a*Math.SQRT2,n=floor(sw(t,13)*44)+1,nb=0,nc=0,nf=0;
+  A(g,.1,function(){ci(g,cx,cy,Rz,C.accent)});ci(g,cx,cy,Rz,null,C.accent,2);
+  g.strokeStyle=C.ink;g.lineWidth=1.6;g.strokeRect(cx-a,cy-a,2*a,2*a);
+  ln(g,[[cx-5,cy],[cx+5,cy]],C.muted,1.2);ln(g,[[cx,cy-5],[cx,cy+5]],C.muted,1.2);
+  for(i=0;i<n;i++){var r=Rz*1.16*sqrt(rn(i*2+3)),q=TAU*rn(i*2+4),x=r*cos(q),y=r*sin(q),inS=abs(x)<=a&&abs(y)<=a,inC=r<=Rz,col=inS?C.good:inC?C.warm:C.bad;
+    if(inS)nb++;else if(inC)nc++;else nf++;ci(g,cx+x,cy+y,3,col)}
+  lx=cx+Rz*1.16+14;
+  text(g,'Square: \u00B10.10 each way',lx,40,C.ink);text(g,'Circle: \u2300 0.28',lx,58,C.accent);
+  ci(g,lx+4,86,4,C.good);text(g,'Passes both: '+nb,lx+13,90,C.ink);
+  ci(g,lx+4,106,4,C.warm);text(g,'Round zone only: '+nc,lx+13,110,C.ink);
+  ci(g,lx+4,126,4,C.bad);text(g,'Fails both: '+nf,lx+13,130,C.ink);
+  text(g,'The extra holes are no farther off than a corner.',w/2,H-6,C.muted,'center');
+},'Hole centers landing around their true position: a square plus-and-minus zone rejects holes that a round position zone through the same corners accepts');
+
+/* ---------- gain and phase margin on a Bode plot ---------- */
+R('int_bode',222,function(g,w,H,t,C){
+  var Kg=Math.pow(10,.93*pp(t,11)),L=34,Rx=w-10,T1=10,B1=86,T2=96,B2=164,
+    X=function(l){return L+(l+1)/2.5*(Rx-L)},
+    mag=function(om){return Kg/(om*sqrt(1+om*om)*sqrt(1+om*om/100))},
+    ph=function(om){return -90-(atan(om)+atan(om/10))*180/PI},
+    Y1=function(d){return B1-(d+40)/80*(B1-T1)},
+    Y2=function(d){return T2+(-80-d)/150*(B2-T2)},lo=-1,hi=1.5,i,m;
+  for(i=0;i<40;i++){m=(lo+hi)/2;if(mag(Math.pow(10,m))>1)lo=m;else hi=m}
+  var wg=Math.pow(10,lo),pm=180+ph(wg),wp=sqrt(10),gm=1/mag(wp),col=pm>=40?C.good:pm>=20?C.warm:C.bad;
+  ln(g,[[L,Y1(0)],[Rx,Y1(0)]],C.muted,1.2,[5,4]);ln(g,[[L,Y2(-180)],[Rx,Y2(-180)]],C.muted,1.2,[5,4]);
+  g.save();g.beginPath();g.rect(L,T1,Rx-L,B1-T1);g.clip();
+  fx(g,function(x){return Y1(20*log10(mag(Math.pow(10,(x-L)/(Rx-L)*2.5-1))))},L,Rx,C.ink,2.4);g.restore();
+  g.save();g.beginPath();g.rect(L,T2,Rx-L,B2-T2);g.clip();
+  fx(g,function(x){return Y2(ph(Math.pow(10,(x-L)/(Rx-L)*2.5-1)))},L,Rx,C.ink,2.4);g.restore();
+  rr(g,L,T1,Rx-L,B1-T1,0,null,C.line,1.2);rr(g,L,T2,Rx-L,B2-T2,0,null,C.line,1.2);
+  text(g,'Loop gain',L+5,B1-6,C.ink);text(g,'Gain = 1',Rx-4,Y1(0)-5,C.muted,'right');
+  text(g,'Phase lag',L+5,B2-6,C.ink);text(g,'180\u00B0',Rx-4,Y2(-180)-5,C.muted,'right');
+  /* gain margin, read at the frequency where the lag reaches 180 degrees */
+  var xp=X(log10(wp));ln(g,[[xp,Y1(0)],[xp,Y1(20*log10(mag(wp)))]],C.muted,5);ci(g,xp,Y2(-180),3,C.muted);
+  /* phase margin, read at the frequency where the gain crosses 1 */
+  var xg=X(log10(wg));ln(g,[[xg,Y1(0)],[xg,Y2(ph(wg))]],C.accent,1.4,[3,3]);ci(g,xg,Y1(0),4,C.accent);
+  ln(g,[[xg,Y2(ph(wg))],[xg,Y2(-180)]],col,5);
+  text(g,'Frequency, low to high',(L+Rx)/2,B2+14,C.muted,'center');
+  text(g,'Phase margin '+Math.round(pm)+'\u00B0',w*.27,H-25,col,'center',FB);
+  text(g,'Gain margin \u00D7'+(gm>=10?gm.toFixed(0):gm.toFixed(1)),w*.73,H-25,C.muted,'center',FB);
+  text(g,'More loop gain moves the crossover toward 180\u00B0 of lag.',w/2,H-6,C.muted,'center');
+},'A Bode plot of loop gain and phase lag: as the gain is raised, the frequency where gain crosses one moves right, and the phase margin left before 180 degrees of lag shrinks');
+})();
+
+/* ================= fe ================= */
+/* Figures for the added FE Mechanical lessons: Biot number, pump cavitation, TTT diagram, planetary gear train, forced vibration regimes. */
+(function(){
+'use strict';
+var FIG=window.FIG,K=FIG.kit,text=K.text,arrow=K.arrow,ss=K.sstep,R=K.R,ln=K.ln,rr=K.rr,ci=K.ci,A=K.A,wt=K.wt,tag=K.tag,pp=K.pp,sw=K.sw,rn=K.rn,fx=K.fx,along=K.along,FB=K.FB;
+var PI=Math.PI,TAU=PI*2,sin=Math.sin,cos=Math.cos,abs=Math.abs,min=Math.min,max=Math.max,floor=Math.floor,sqrt=Math.sqrt,exp=Math.exp,atan2=Math.atan2;
+
+/* Two cooling slabs. Small Biot number: the solid stays uniform and the whole temperature drop sits in the fluid film.
+   Large Biot number: the surface is already near the fluid temperature while the middle is still hot. */
+R('fe_biot',214,function(g,w,H,t,C){
+  var s=sw(t,9),k=s<.08?0:s<.86?(s-.08)/.78:1,gap=14,pw=(w-gap-8)/2,top=40,bot=H-58,i;
+  function panel(x0,z1,A1,rate,head,sub,where){
+    var sl=x0+pw*.24,sr=x0+pw*.76,mid=(sl+sr)/2,half=(sr-sl)/2,dec=A1*exp(-rate*k),p=[],q,th,surf;
+    var Y=function(v){return bot-(bot-top)*max(0,min(1,v))};
+    A(g,.14,function(){rr(g,sl,top-6,sr-sl,bot-top+6,0,C.warm)});
+    ln(g,[[sl,top-6],[sl,bot]],C.ink,1.6);ln(g,[[sr,top-6],[sr,bot]],C.ink,1.6);
+    ln(g,[[x0,Y(1)],[x0+pw,Y(1)]],C.line,1,[3,3]);text(g,'start',x0+2,Y(1)+12,C.muted);ln(g,[[x0,bot],[x0+pw,bot]],C.ink,1.2);
+    surf=min(1,dec*cos(z1));
+    for(i=0;i<=20;i++){q=x0+(sl-x0)*i/20;p.push([q,Y(surf*exp(-4.5*(1-i/20)))])}
+    for(i=0;i<=30;i++){th=-1+2*i/30;p.push([mid+half*th,Y(min(1,dec*cos(z1*th)))])}
+    for(i=0;i<=20;i++){q=sr+(x0+pw-sr)*i/20;p.push([q,Y(surf*exp(-4.5*i/20))])}
+    ln(g,p,C.bad,2.6);
+    text(g,head,x0+pw/2,14,C.ink,'center',FB);text(g,sub,x0+pw/2,28,C.muted,'center');
+    text(g,'solid',mid,bot+13,C.muted,'center');text(g,'fluid',x0+2,bot+13,C.muted);text(g,'fluid',x0+pw-2,bot+13,C.muted,'right');
+    wt(g,where,x0+pw/2,H-22,pw-6,C.accent);
+  }
+  panel(4,.2218,1.008,1.9,'Biot 0.05','thin metal plate','The drop is in the fluid film. The solid stays uniform.');
+  panel(4+pw+gap,1.3138,1.2402,2.1,'Biot 5','thick, poor conductor','The drop is inside the solid. The middle lags far behind.');
+  ln(g,[[4+pw+gap/2,8],[4+pw+gap/2,H-40]],C.line,1);
+},'Temperature across two cooling slabs: with a small Biot number the solid stays at one temperature, with a large one the surface cools long before the middle');
+
+/* A pump suction line with the pressure along it. Warm the water and the vapor pressure rises until the dip at the impeller eye falls below it: bubbles form and collapse on the blades. */
+R('fe_npsh',232,function(g,w,H,t,C){
+  var s=sw(t,12),k=s<.1?0:s<.55?ss(.1,.55,s):s<.85?1:1-ss(.85,.98,s),Tc=20+70*k,pv=.61094*exp(17.625*Tc/(Tc+243.04))/101.3;
+  var xt=34,xe=w*.6,xf=xe-30,xd=min(w-16,xe+46),py=52,i,cav=pv>.43;
+  /* schematic */
+  rr(g,8,18,52,48,3,C.paper,C.ink,1.6);A(g,.25,function(){rr(g,9,30,50,35,2,C.accent)});text(g,'Tank',34,14,C.muted,'center');
+  ln(g,[[60,py],[xf+8,py]],C.ink,7);ln(g,[[60,py],[xf+8,py]],C.paper,4);
+  for(i=0;i<4;i++){var q=60+((t*34+i*(xf-52)/4)%(xf-52));ci(g,q,py,1.6,C.accent)}
+  ci(g,xe,py,24,C.paper,C.ink,1.8);ln(g,[[xe+16,py-18],[xd,py-18]],C.ink,7);ln(g,[[xe+16,py-18],[xd,py-18]],C.paper,4);
+  for(i=0;i<5;i++){var a=t*5+i*TAU/5;g.strokeStyle=C.ink;g.lineWidth=2;g.beginPath();g.moveTo(xe+6*cos(a),py+6*sin(a));g.quadraticCurveTo(xe+15*cos(a+.5),py+15*sin(a+.5),xe+21*cos(a+1.1),py+21*sin(a+1.1));g.stroke()}
+  ci(g,xe,py,5,C.paper,C.ink,1.5);text(g,'Pump',xe,py-30,C.muted,'center');
+  if(cav){for(i=0;i<7;i++){var f=sw(t*.9+i/7,1),ba=i*2.4+t*5,br=6+f*15,bx=xe+br*cos(ba),by=py+br*sin(ba);
+    if(f<.7)ci(g,bx,by,3.2*(1-f*.9),C.paper,C.bad,1.4);else A(g,1-(f-.7)/.3,function(){ci(g,bx,by,2+10*(f-.7),null,C.bad,1.6)})}}
+  text(g,'Water at '+Math.round(Tc)+' \u00B0C',w-6,14,cav?C.bad:C.ink,'right',FB);
+  /* pressure along the path */
+  var gt=96,gb=H-40,X=function(x){return x},Y=function(p){return gb-(gb-gt)*min(1.25,p)/1.25};
+  var prof=function(x){if(x<=xf)return 1-.28*(x-xt)/(xf-xt);var u=(x-xf)/(xe+6-xf);if(u<=1)return .72-.3*(u*u*(3-2*u));var v=(x-xe-6)/28;return .42+1.2*v*v};
+  ln(g,[[xt,gt-4],[xt,gb],[w-6,gb]],C.ink,1.2);
+  g.save();g.translate(xt-12,(gt+gb)/2);g.rotate(-PI/2);text(g,'Absolute pressure',0,0,C.muted,'center');g.restore();
+  var pts=[],xx;for(xx=xt;xx<=xe+34;xx+=2)pts.push([X(xx),Y(prof(xx))]);
+  if(cav){g.fillStyle=C.bad;g.globalAlpha=.3;g.beginPath();var st=false;for(xx=xf;xx<=xe+34;xx+=1){if(prof(xx)<pv){if(!st){g.moveTo(xx,Y(pv));st=true}g.lineTo(xx,Y(prof(xx)))}else if(st){g.lineTo(xx,Y(pv));break}}g.closePath();g.fill();g.globalAlpha=1}
+  ln(g,pts,C.accent,2.6);
+  ln(g,[[xt,Y(pv)],[w-6,Y(pv)]],C.bad,1.8,[5,4]);text(g,'Vapor pressure',w-8,Y(pv)-5,C.bad,'right');
+  ln(g,[[xf,gt],[xf,gb]],C.line,1,[2,3]);text(g,'pump inlet',xf-4,gb+13,C.muted,'right');text(g,'impeller eye',xe+2,gb+13,C.muted);
+  if(!cav&&Y(pv)-Y(.72)>26){arrow(g,xf-10,Y(pv)-3,xf-10,Y(.72)+3,C.ink,1.4);arrow(g,xf-10,Y(.72)+3,xf-10,Y(pv)-3,C.ink,1.4);text(g,'NPSH available',xf-16,(Y(pv)+Y(.72))/2+4,C.ink,'right')}
+  text(g,cav?'The eye is below vapor pressure: the water boils there':'Pressure stays above vapor pressure: no bubbles',w/2,H-6,cav?C.bad:C.ink,'center');
+},'Pressure along a pump suction line: as the water warms, its vapor pressure rises until the pressure dip at the impeller eye falls below it and bubbles form');
+
+/* A TTT diagram for eutectoid steel with three cooling paths. */
+R('fe_ttt',238,function(g,w,H,t,C){
+  var L=40,Rr=w-10,T0=16,B=H-46,X=function(x){return L+(x+1)/6*(Rr-L)},Y=function(T){return B-T/800*(B-T0)},i;
+  var cs=function(T){var u=(T-550)/177;return -.1+(u>0?3*u*u+.3*u/(1.02-u):.75*u*u)};
+  ln(g,[[L,T0-4],[L,B],[Rr,B]],C.ink,1.2);
+  [[-1,'0.1 s'],[0,'1 s'],[1,'10 s'],[2,'100 s'],[3,'1,000 s'],[4,'3 h']].forEach(function(q){if(q[0]>-1)ln(g,[[X(q[0]),B],[X(q[0]),B+3]],C.ink,1);text(g,q[1],X(q[0]),B+14,C.muted,q[0]<0?'left':'center')});
+  [[200,'200'],[400,'400'],[600,'600'],[800,'800 \u00B0C']].forEach(function(q){text(g,q[1],L-4,Y(q[0])+4,C.muted,'right')});
+  ln(g,[[L,Y(727)],[Rr,Y(727)]],C.line,1.2,[4,3]);text(g,'727 \u00B0C',Rr-2,Y(727)-4,C.muted,'right');
+  ln(g,[[L,Y(220)],[Rr,Y(220)]],C.accent,1.4,[4,3]);text(g,'Martensite starts',Rr-2,Y(220)+13,C.accent,'right');
+  var a=[],b=[],T;for(T=232;T<=716;T+=4){var x=cs(T);if(x<5)a.push([X(x),Y(T)]);if(x+1.1<5)b.push([X(x+1.1),Y(T)])}
+  ln(g,a,C.ink,2.2);ln(g,b,C.ink,2.2,[5,3]);
+  text(g,'begins',X(cs(470))+3,Y(470)-2,C.ink);text(g,'complete',X(cs(470)+1.1)+4,Y(470)+12,C.ink);
+  text(g,'Pearlite',X(4.25),Y(545),C.muted,'center');text(g,'Bainite',X(4.2),Y(330),C.muted,'center');
+  var paths=[
+    {f:function(x){return x<-.25?800-580*ss(-1,-.25,x):220-195*ss(-.25,.7,x)},x1:.7,col:C.accent,lab:'Quench: misses the nose. Martensite, hard and brittle.'},
+    {f:function(x){return x<-.4?800-450*ss(-1,-.4,x):x<3?350:350-325*ss(3,4.4,x)},x1:4.4,col:C.warm,lab:'Quench to 350 \u00B0C and hold: bainite, strong and tough.'},
+    {f:function(x){return 800-30*(x+1)},x1:4.8,col:C.bad,lab:'Slow furnace cool: coarse pearlite, soft.'}];
+  var k=floor(sw(t,13.5)*3),f=min(1,sw(t,4.5)*1.3),P=paths[k],p=[],n=80;
+  for(i=0;i<=n*f;i++){var xx=-1+(P.x1+1)*i/n;p.push([X(xx),Y(P.f(xx))])}
+  paths.forEach(function(q,j){if(j!==k){var d=[];for(i=0;i<=40;i++){var x2=-1+(q.x1+1)*i/40;d.push([X(x2),Y(q.f(x2))])}A(g,.22,function(){ln(g,d,q.col,1.6)})}});
+  if(p.length>1){ln(g,p,P.col,3);var e=p[p.length-1];ci(g,e[0],e[1],4.5,P.col,C.paper,1.5)}
+  text(g,'Time, log scale',(L+Rr)/2,B+28,C.muted,'center');
+  text(g,P.lab,w/2,H-5,C.ink,'center');
+},'A time-temperature-transformation diagram for eutectoid steel with three cooling paths: a fast quench gives martensite, a hold at 350 degrees gives bainite, a slow cool gives pearlite');
+
+/* A planetary gear train with the ring held: sun 20 teeth, planets 30, ring 80. The carrier turns once for every five turns of the sun. */
+R('fe_planet',236,function(g,w,H,t,C){
+  var u=min(1.12,(w*.5-8)/80),cx=8+80*u+6,cy=18+80*u,ws=1.5,ths=t*ws,thc=ths/5,thp=-ths/3,i,j;
+  function gear(x,y,r,N,th,col,inner){ci(g,x,y,r,inner?null:C.paper,col,1.8);g.strokeStyle=col;g.lineWidth=1.6;g.beginPath();for(var q=0;q<N;q++){var a=th+q*TAU/N;g.moveTo(x+(r-3.2)*cos(a),y+(r-3.2)*sin(a));g.lineTo(x+(r+3.2)*cos(a),y+(r+3.2)*sin(a))}g.stroke()}
+  ci(g,cx,cy,80*u+7,C.paper,C.ink,2);gear(cx,cy,80*u,80,0,C.ink,true);
+  var pc=[];for(j=0;j<3;j++){var a=thc+j*TAU/3;pc.push([cx+50*u*cos(a),cy+50*u*sin(a)])}
+  for(j=0;j<3;j++)gear(pc[j][0],pc[j][1],30*u,30,thp,C.muted);
+  gear(cx,cy,20*u,20,ths+TAU/40,C.accent);
+  ln(g,[pc[0],pc[1],pc[2],pc[0]],C.warm,3);for(j=0;j<3;j++){ln(g,[[cx,cy],pc[j]],C.warm,3);ci(g,pc[j][0],pc[j][1],3.5,C.warm)}
+  ci(g,cx,cy,4.5,C.accent);ci(g,cx+13*u*cos(ths),cy+13*u*sin(ths),2.6,C.paper);
+  ci(g,pc[0][0],pc[0][1],6,null,C.warm,2);
+  for(j=0;j<3;j++)ci(g,pc[j][0]+20*u*cos(thp),pc[j][1]+20*u*sin(thp),2.2,C.muted);
+  var tx=cx+80*u+18,ty=34,turnsS=ths/TAU,turnsC=thc/TAU;
+  text(g,'Sun, 20 teeth',tx,ty,C.accent,'left',FB);text(g,(turnsS%5).toFixed(1)+' turns',tx,ty+15,C.accent);
+  text(g,'Carrier',tx,ty+46,C.warm,'left',FB);text(g,(turnsC%1).toFixed(2)+' turns',tx,ty+61,C.warm);
+  text(g,'Planets, 30 teeth',tx,ty+92,C.muted,'left',FB);text(g,'spin backward',tx,ty+107,C.muted);
+  text(g,'Ring, 80 teeth',tx,ty+138,C.ink,'left',FB);text(g,'held still',tx,ty+153,C.ink);
+  text(g,'Ring held: five turns of the sun move the carrier once',w/2,H-6,C.ink,'center');
+},'A planetary gear train with the ring gear held: the sun gear turns five times for each turn of the planet carrier');
+
+/* Three identical mass-spring-dampers pushed by the same force at three speeds: slow, at resonance, fast. */
+R('fe_forced',226,function(g,w,H,t,C){
+  var z=.15,wn=3.2,cases=[[.3,'Slow push','Moves with the force','The spring does the resisting'],[1,'At resonance','Huge, a quarter cycle late','Only the damper resists'],[3,'Fast push','Barely moves, opposite','The mass does the resisting']],pw=w/3,i;
+  ln(g,[[4,26],[w-4,26]],C.ink,2.2);
+  cases.forEach(function(c,k){
+    var r=c[0],mf=1/sqrt((1-r*r)*(1-r*r)+4*z*z*r*r),ph=atan2(2*z*r,1-r*r),om=r*wn,x0=pw*k+pw/2,F=sin(om*t),xm=mf*8.2*sin(om*t-ph),ym=96+xm,p=[[x0,26]],n=9,j;
+    for(j=1;j<=n;j++)p.push([x0+(j%2?9:-9),26+(ym-17-26)*(j-.5)/n]);p.push([x0,ym-17]);
+    ln(g,p,C.muted,1.8);
+    rr(g,x0-17,ym-17,34,34,4,C.paper,C.ink,2);
+    ln(g,[[x0-pw/2+8,96],[x0-pw/2+20,96]],C.line,1.5);
+    var fl=F*22;if(abs(fl)>3)arrow(g,x0+26,ym,x0+26,ym+fl,C.accent,2.4);else ci(g,x0+26,ym,2,C.accent);
+    text(g,c[1],x0,152,C.ink,'center',FB);wt(g,c[2],x0,172,pw-8,k===1?C.bad:C.ink);wt(g,c[3],x0,203,pw-8,C.muted);
+    if(k)ln(g,[[pw*k,34],[pw*k,H-8]],C.line,1);
+  });
+  text(g,'Same force size in all three',w/2,15,C.accent,'center');
+},'Three identical spring-mass systems driven by the same force at low frequency, at resonance and at high frequency, showing the size and timing of each response');
+})();
+
+/* ================= comp ================= */
+/* Figures for the added computer engineering lessons: two's complement wheel, Hamming (7,4) correction, the call stack, page tables, a race condition. */
+(function(){
+'use strict';
+var FIG=window.FIG,K=FIG.kit,text=K.text,arrow=K.arrow,ss=K.sstep,R=K.R,ln=K.ln,rr=K.rr,ci=K.ci,A=K.A,wt=K.wt,tag=K.tag,pp=K.pp,sw=K.sw,rn=K.rn,fx=K.fx,along=K.along,FB=K.FB;
+var PI=Math.PI,TAU=PI*2,sin=Math.sin,cos=Math.cos,abs=Math.abs,min=Math.min,max=Math.max,floor=Math.floor;
+var BIG='700 22px -apple-system, BlinkMacSystemFont, sans-serif';
+var MONO='700 15px ui-monospace, SFMono-Regular, Menlo, monospace';
+function b4(k){return (k>>3&1)+''+(k>>2&1)+(k>>1&1)+(k&1)}
+function sg(v){return String(v).replace('-','\u2212')}
+
+/* Four-bit two's complement: the sixteen patterns on a wheel. Adding one steps clockwise; the labels jump from 7 to -8 at the bottom. */
+R('comp_wheel',226,function(g,w,H,t,C){
+  var cx=w*.33,cy=H/2-8,Rr=min(76,w*.22),n=16,step=.9,k=floor(t/step)%n,f=ss(.5,1,(t/step)%1),i;
+  ci(g,cx,cy,Rr,null,C.line,2);
+  /* the seam where signed overflow happens */
+  var as=-PI/2+TAU*7.5/n;ln(g,[[cx+(Rr-12)*cos(as),cy+(Rr-12)*sin(as)],[cx+(Rr+24)*cos(as),cy+(Rr+24)*sin(as)]],C.bad,2,[3,3]);
+  for(i=0;i<n;i++){var a=-PI/2+TAU*i/n,neg=i>=8,v=neg?i-16:i,on=i===k;
+    ci(g,cx+Rr*cos(a),cy+Rr*sin(a),on?5:3,neg?C.warm:C.accent);
+    text(g,sg(v),cx+(Rr+15)*cos(a),cy+(Rr+15)*sin(a)+4,on?C.ink:neg?C.warm:C.accent,'center',on?FB:undefined)}
+  var ap=-PI/2+TAU*(k+f)/n;ln(g,[[cx,cy],[cx+(Rr-9)*cos(ap),cy+(Rr-9)*sin(ap)]],C.ink,3);ci(g,cx,cy,4,C.ink);
+  var tx=w*.66,sv=k>=8?k-16:k,over=(k===7&&f>.5)||(k===8&&f<.5);
+  text(g,'Bit pattern',tx,cy-52,C.muted);text(g,b4(k),tx,cy-26,C.ink,'left',BIG);
+  text(g,'Signed: '+sg(sv),tx,cy-2,k>=8?C.warm:C.accent,'left',FB);text(g,'Unsigned: '+k,tx,cy+16,C.muted);
+  if(over){text(g,'Overflow:',tx,cy+42,C.bad,'left',FB);text(g,'7 + 1 gives \u22128',tx,cy+58,C.bad)}
+  else{text(g,'Add 1: one step',tx,cy+42,C.ink);text(g,'clockwise',tx,cy+58,C.ink)}
+  text(g,'A leading 1 means negative. The adder is unchanged.',w/2,H-5,C.muted,'center');
+},'The sixteen four-bit patterns on a wheel, labeled 0 to 7 and then minus 8 to minus 1. Adding one steps clockwise and overflows from 7 to minus 8.');
+
+/* Hamming (7,4): the word 0110011 is sent, one bit flips, three parity checks fail in a pattern that spells the position, and the bit is flipped back. */
+R('comp_hamming',222,function(g,w,H,t,C){
+  var P=10,loop=floor(t/P),s=(t%P)/P,errs=[5,3,6,2,7,1,4],e=errs[loop%7],sent=[0,1,1,0,0,1,1],i,r;
+  var flipped=s>=.12&&s<.72,fixed=s>=.72,chk=s>=.2&&s<.72;
+  var bits=sent.map(function(b,j){return flipped&&j+1===e?1-b:b});
+  var x0=62,x1=w-34,bw=(x1-x0)/7,yb=30,bh=32;
+  text(g,'Position',4,22,C.muted);text(g,'Bit',4,yb+bh/2+4,C.muted);
+  for(i=0;i<7;i++){var par=i===0||i===1||i===3,x=x0+i*bw,hot=i+1===e&&(flipped||fixed);
+    text(g,String(i+1),x+bw/2,22,par?C.warm:C.muted,'center');
+    rr(g,x+3,yb,bw-6,bh,6,hot&&flipped?C.bad:C.paper,hot&&fixed?C.good:par?C.warm:C.accent,hot&&fixed?3:2);
+    text(g,String(bits[i]),x+bw/2,yb+bh/2+5,hot&&flipped?'#fff':C.ink,'center',MONO)}
+  var rows=[[1,[1,3,5,7]],[2,[2,3,6,7]],[4,[4,5,6,7]]],res=[];
+  rows.forEach(function(rw,ri){var y=yb+bh+26+ri*26,sum=0,pts=[];rw[1].forEach(function(p){sum^=bits[p-1];pts.push([x0+(p-1)*bw+bw/2,y])});res.push(sum);
+    var bad=sum===1,col=bad?C.bad:C.muted;
+    text(g,'Check '+rw[0],4,y+4,bad?C.bad:C.ink);ln(g,pts,col,bad?2.5:1.5);
+    pts.forEach(function(q){ci(g,q[0],q[1],bad?5:4,bad?C.bad:C.paper,col,1.5)});
+    text(g,bad?'fails':'ok',x1+4,y+4,bad?C.bad:C.good||C.muted)});
+  var y2=H-28,code=''+res[2]+res[1]+res[0];
+  if(s<.12)text(g,'Sent: every check counts an even number of 1s',w/2,y2,C.ink,'center');
+  else if(!chk&&!fixed)text(g,'A bit flips on the way',w/2,y2,C.bad,'center',FB);
+  else if(chk)text(g,'Checks 4, 2, 1 read '+code+' in binary: position '+e,w/2,y2,C.bad,'center',FB);
+  else text(g,'Flip position '+e+' back. The word is repaired.',w/2,y2,C.good||C.ink,'center',FB);
+  text(g,'Orange positions hold the parity bits',w/2,H-6,C.muted,'center');
+},'A seven-bit Hamming codeword. One bit flips, the three parity checks that cover it fail, their results spell the position in binary, and the bit is corrected.');
+
+/* The call stack while fact(3) runs: a frame is pushed for each call and the stack pointer moves down; returns move it back up and leave the old bytes behind. */
+R('comp_callstack',232,function(g,w,H,t,C){
+  var ST=[[0,'main is running','Its frame sits at the top'],[1,'main calls fact(3)','Push a frame: sp moves down'],[2,'fact(3) calls fact(2)','Another frame, another saved ra'],[3,'fact(2) calls fact(1)','Three calls are waiting'],
+    [2,'fact(1) returns 1','Pop: sp moves back up'],[1,'fact(2) returns 2 \u00D7 1 = 2','Its frame is abandoned'],[0,'fact(3) returns 3 \u00D7 2 = 6','Back in main with the answer'],[0,'main has 6','The old bytes are still there']];
+  var step=1.5,k=floor(t/step)%8,f=ss(0,.45,(t/step)%1),prev=ST[(k+7)%8][0],cur=ST[k][0],depth=prev+(cur-prev)*f,ghost=k>=4?3:0,i;
+  var cxL=w*.6,cw=w-cxL-10,y0=34,fh=36,names=['main','fact, n = 3','fact, n = 2','fact, n = 1'];
+  text(g,'Higher addresses',cxL+cw/2,y0-10,C.muted,'center');
+  rr(g,cxL,y0,cw,fh*4+18,6,null,C.line,1.5);
+  for(i=0;i<4;i++){var y=y0+i*fh,live=i<=depth+.01,wasUsed=i<=ghost;
+    if(!live&&!wasUsed)continue;
+    if(live){rr(g,cxL+3,y+3,cw-6,fh-6,5,i===0?C.paper:C.accent,i===0?C.ink:null,1.5);text(g,names[i],cxL+cw/2,y+fh/2-2,i===0?C.ink:'#fff','center',FB);text(g,i===0?'locals':'saved ra, locals',cxL+cw/2,y+fh/2+11,i===0?C.muted:'#fff','center')}
+    else A(g,.45,function(){rr(g,cxL+3,y+3,cw-6,fh-6,5,null,C.muted,1.5);text(g,names[i],cxL+cw/2,y+fh/2-2,C.muted,'center');text(g,'stale bytes',cxL+cw/2,y+fh/2+11,C.muted,'center')})}
+  var sy=y0+(depth+1)*fh;arrow(g,cxL-26,sy,cxL-3,sy,C.bad,2.5);text(g,'sp',cxL-29,sy+4,C.bad,'right',FB);
+  text(g,'Lower addresses',cxL+cw/2,y0+fh*4+32,C.muted,'center');
+  var lx=6,ly=62,tw=cxL-62;wt(g,ST[k][1],lx+tw/2,ly,tw,C.ink,FB);wt(g,ST[k][2],lx+tw/2,ly+40,tw,C.muted);
+  text(g,'fact(n) = n \u00D7 fact(n \u2212 1)',lx,H-58,C.muted);
+  text(g,'Last called, first to return',w/2,H-6,C.muted,'center');
+},'The stack during a recursive call. Each call pushes a frame and moves the stack pointer down. Each return moves it back up, leaving the old bytes in place.');
+
+/* Two processes, each with virtual pages 0 to 3, mapped by their own page tables onto scattered frames of physical memory. */
+R('comp_pages',236,function(g,w,H,t,C){
+  var mapA=[5,2,7,-1],mapB=[1,6,3,0],seq=[[0,0],[1,0],[0,2],[1,2],[0,3],[1,3]],step=1.7,k=floor(t/step)%6,who=seq[k][0],pg=seq[k][1],i;
+  var vw=min(72,w*.2),xa=8,xb=w-8-vw,fw=min(64,w*.18),xf=w/2-fw/2,fy=30,fh=19,vy=52,vh=27;
+  text(g,'Process A',xa+vw/2,20,C.accent,'center',FB);text(g,'RAM frames',w/2,20,C.ink,'center',FB);text(g,'Process B',xb+vw/2,20,C.warm,'center',FB);
+  var own={};mapA.forEach(function(f){if(f>=0)own[f]=0});mapB.forEach(function(f){own[f]=1});
+  for(i=0;i<8;i++){var o=own[i],hit=(who===0?mapA:mapB)[pg]===i;
+    rr(g,xf,fy+i*fh,fw,fh-3,4,C.paper,o===0?C.accent:o===1?C.warm:C.line,hit?3:1.5);
+    if(o!=null)A(g,hit?.5:.16,function(){rr(g,xf,fy+i*fh,fw,fh-3,4,o===0?C.accent:C.warm)});
+    text(g,o==null?'free':String(i),xf+fw/2,fy+i*fh+12,o==null?C.muted:C.ink,'center')}
+  [0,1].forEach(function(p){var mp=p?mapB:mapA,col=p?C.warm:C.accent,x=p?xb:xa;
+    for(i=0;i<4;i++){var act=who===p&&pg===i,y=vy+i*vh,fr=mp[i],sx=p?x:x+vw,ex=p?xf+fw:xf;
+      rr(g,x,y,vw,vh-5,5,act?col:C.paper,col,1.5);text(g,'page '+i,x+vw/2,y+15,act?'#fff':C.ink,'center');
+      if(fr>=0){var pth=[[sx,y+(vh-5)/2],[ex,fy+fr*fh+(fh-3)/2]];ln(g,pth,col,act?3:1.2,act?[]:[2,4]);
+        if(act){var q=along(pth,(t/step)%1*.999);ci(g,q[0],q[1],4.5,col)}}
+      else{ln(g,[[sx,y+(vh-5)/2],[sx+(p?-1:1)*16,y+(vh-5)/2]],C.bad,act?3:1.5);text(g,'\u2715',sx+(p?-1:1)*23,y+(vh-5)/2+4,C.bad,'center',FB)}}});
+  var fr2=(who?mapB:mapA)[pg],nm=who?'B':'A';
+  text(g,fr2>=0?nm+' reads its page '+pg+': the table sends it to frame '+fr2:nm+' reads its page '+pg+': not in RAM. Page fault.',w/2,H-28,fr2>=0?C.ink:C.bad,'center',FB);
+  text(g,'Same page numbers, different frames',w/2,H-6,C.muted,'center');
+},'Two processes each number their pages 0 to 3. Separate page tables map those pages to different frames of physical memory, and one page is not present.');
+
+/* A race: two threads load, add and store the same counter and one update is lost. Then the same work with a lock. */
+R('comp_race',240,function(g,w,H,t,C){
+  /* each step: [count, reg1, reg2, arrow (0 none, 1 T1 load, 2 T2 load, 3 T1 store, 4 T2 store), lock holder (-1 n/a, 0 free, 1, 2), line 1, line 2, tone] */
+  var S=[[5,null,null,0,-1,'Both threads want to add 1','count = count + 1 is three steps',0],
+    [5,5,null,1,-1,'Thread 1 loads 5','',0],[5,5,5,2,-1,'Thread 2 loads 5 too','It has not seen any change yet',0],
+    [5,6,5,0,-1,'Thread 1 adds: 6','',0],[5,6,6,0,-1,'Thread 2 adds: 6','',0],
+    [6,6,6,3,-1,'Thread 1 stores 6','',0],[6,6,6,4,-1,'Thread 2 stores 6','Two additions, but count rose by one',1],[6,6,6,0,-1,'One update was lost','Nothing crashed. The answer is just wrong.',1],
+    [5,null,null,0,1,'Again, with a lock','Thread 1 takes it. Thread 2 must wait.',0],[5,5,null,1,1,'Thread 1 loads 5','',0],[6,6,null,3,1,'Thread 1 adds and stores 6','',0],
+    [6,6,6,2,2,'Lock passes to thread 2','It loads the new value, 6',0],[7,6,7,4,2,'Thread 2 adds and stores 7','',2],[7,6,7,0,0,'count = 7. Correct.','One thread at a time in the critical steps',2]];
+  var step=1.25,k=floor(t/step)%S.length,ph=(t/step)%1,st=S[k],cx=w/2,cy=38,bw=min(112,w*.32),x1=10,x2=w-10-bw,ty=98,th=58;
+  text(g,st[4]<0?'No lock':'With a lock',6,16,st[4]<0?C.bad:C.good||C.ink,'left',FB);
+  rr(g,cx-52,cy-22,104,44,8,C.paper,C.ink,2);text(g,'Shared memory',cx,cy-6,C.muted,'center');text(g,'count = '+st[0],cx,cy+13,st[7]===1?C.bad:st[7]===2?C.good||C.ink:C.ink,'center',FB);
+  if(st[4]>=0)text(g,st[4]===0?'lock: free':'lock: thread '+st[4],cx,cy+38,C.muted,'center');
+  [[x1,'Thread 1',st[1],1],[x2,'Thread 2',st[2],2]].forEach(function(d){var wait=st[4]>0&&st[4]!==d[3]&&k>=8&&k<11,col=d[3]===1?C.accent:C.warm;
+    rr(g,d[0],ty,bw,th,8,C.paper,col,2);text(g,d[1],d[0]+bw/2,ty+18,col,'center',FB);
+    text(g,wait?'waiting':'register: '+(d[2]==null?'\u2013':d[2]),d[0]+bw/2,ty+40,wait?C.muted:C.ink,'center')});
+  if(st[3]){var left=st[3]===1||st[3]===3,load=st[3]<=2,col2=left?C.accent:C.warm,tx=left?x1+bw*.6:x2+bw*.4,mx=left?cx-52:cx+52,a=[mx,cy+6],b=[tx,ty-3],p0=load?a:b,p1=load?b:a,q=ss(.05,.7,ph);
+    arrow(g,p0[0],p0[1],p1[0],p1[1],col2,2.5);ci(g,p0[0]+(p1[0]-p0[0])*q,p0[1]+(p1[1]-p0[1])*q,5,col2);
+    text(g,load?'load':'store',left?(a[0]+b[0])/2-8:(a[0]+b[0])/2+8,(a[1]+b[1])/2-2,col2,left?'right':'left')}
+  var tone=st[7]===1?C.bad:st[7]===2?C.good||C.ink:C.ink;
+  text(g,st[5],cx,H-42,tone,'center',FB);if(st[6])text(g,st[6],cx,H-24,C.muted,'center');
+  rr(g,10,H-10,w-20,4,2,C.line);rr(g,10,H-10,(w-20)*(k+ph)/S.length,4,2,st[4]<0?C.bad:C.good||C.accent);
+},'Two threads each load a shared counter, add one and store it. Without a lock both store the same value and one update is lost. With a lock they take turns and the count is right.');
+})();
