@@ -4,7 +4,7 @@
 'use strict';
 var GS=window.GS;
 var $=function(s,r){return (r||document).querySelector(s)}, $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
-var TOPICS={aero:'Aerospace',ee:'Electrical',sea:'Maritime',ppl:'Private Pilot',comp:'Computer Engineering',fe:'FE Mechanical',chem:'Chemistry & Nano',fin:'Finance',phil:'Philosophy',six:'Six Sigma',lead:'Leadership',int:'Interview Prep',lit:'Books & Ideas',hist:'History',math:'Math',fuel:'Fuel'};
+var TOPICS={aero:'Aerospace',ee:'Electrical',me:'Mechanical',sea:'Maritime',ppl:'Private Pilot',comp:'Computer Engineering',fe:'FE Mechanical',chem:'Chemistry & Nano',fin:'Finance',phil:'Philosophy',six:'Six Sigma',lead:'Leadership',int:'Interview Prep',lit:'Books & Ideas',hist:'History',math:'Math',fuel:'Fuel'};
 var TYPES={video:'Video',fact:'Fact',story:'Story',quiz:'Quick check',quote:'Passage',word:'Word',eq:'Equation',carousel:'Swipe through',fuel:'Fuel'};
 var STACK=12, KEY='groundschool.v1', GAPS=[1,3,7,14,30];
 function tc(t){return 'var(--'+(t==='sea'?'sea-t':t)+')'}
@@ -145,7 +145,7 @@ function go(t,keep){
 /* The plan: every day, one lesson from each of three groups. Within a group, the course that is
    furthest behind (by fraction complete) goes next, so every course advances together and finish together. */
 var GROUPS=[
-  {id:'core',name:'Core engineering',tracks:['aero','ee','comp']},
+  {id:'core',name:'Core engineering',tracks:['aero','ee','me','comp']},
   {id:'applied',name:'Applied',tracks:['chem','sea','six','int','ppl']},
   {id:'mind',name:'Big picture',tracks:['fin','phil','lead','lit']},
   {id:'fe',name:'FE exam',tracks:['fe']}
