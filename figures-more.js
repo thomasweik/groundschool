@@ -861,3 +861,300 @@ R('comp_race',240,function(g,w,H,t,C){
   rr(g,10,H-10,w-20,4,2,C.line);rr(g,10,H-10,(w-20)*(k+ph)/S.length,4,2,st[4]<0?C.bad:C.good||C.accent);
 },'Two threads each load a shared counter, add one and store it. Without a lock both store the same value and one update is lost. With a lock they take turns and the count is right.');
 })();
+
+/* ================= chem ================= */
+/* Figures for the added chemistry and nano lessons: a two-beaker electrochemical cell, micelle self-assembly,
+   an atomic layer deposition cycle, a plasmon in a metal nanoparticle, and three transistor gate geometries. */
+(function(){
+'use strict';
+var FIG=window.FIG,K=FIG.kit,text=K.text,arrow=K.arrow,ss=K.sstep,R=K.R,ln=K.ln,rr=K.rr,ci=K.ci,A=K.A,wt=K.wt,tag=K.tag,pp=K.pp,sw=K.sw,rn=K.rn,fx=K.fx,along=K.along,FB=K.FB;
+var PI=Math.PI,TAU=PI*2,sin=Math.sin,cos=Math.cos,abs=Math.abs,min=Math.min,max=Math.max,floor=Math.floor;
+
+/* A zinc-copper cell in two beakers: zinc dissolves, electrons take the wire, copper ions plate out, the salt bridge closes the loop. */
+R('chem_cell',212,function(g,w,H,t,C){
+  var m=w/2,T=66,B=150,lx=46,rx=w-46,ew=14,wy=24,i,q,s;
+  var grow=pp(t,24)*4;
+  /* beakers and solutions */
+  A(g,.1,function(){rr(g,14,T+8,m-36,B-T-8,5,C.muted)});A(g,.2,function(){rr(g,m+22,T+8,m-36,B-T-8,5,C.accent)});
+  ln(g,[[14,T-4],[14,B],[m-22,B],[m-22,T-4]],C.ink,1.6);ln(g,[[m+22,T-4],[m+22,B],[w-14,B],[w-14,T-4]],C.ink,1.6);
+  /* salt bridge */
+  var br=[[m-54,B-22],[m-54,50],[m+54,50],[m+54,B-22]];ln(g,br,C.line,10);
+  for(i=0;i<4;i++){q=along(br,1-sw(t*.09+i/4,1));ci(g,q[0],q[1],2.2,C.muted)}
+  text(g,'Salt bridge',m,65,C.muted,'center');
+  /* electrodes */
+  rr(g,lx-ew/2+grow/2,40,ew-grow,B-52,2,C.muted);rr(g,rx-ew/2-grow/2,40,ew+grow,B-52,2,C.warm);
+  /* wire and meter */
+  var wire=[[lx,40],[lx,wy],[rx,wy],[rx,40]];ln(g,wire,C.ink,2);
+  for(i=0;i<6;i++){q=along(wire,t*.16+i/6);ci(g,q[0],q[1],3,C.accent)}
+  rr(g,m-27,wy-11,54,22,6,C.paper,C.ink,1.5);text(g,'1.10 V',m,wy+4,C.ink,'center',FB);
+  text(g,'Electrons',(lx+m-27)/2+4,wy-8,C.accent,'center');arrow(g,(m+27+rx)/2-12,wy-11,(m+27+rx)/2+12,wy-11,C.accent,1.6);
+  /* zinc ions leave the zinc */
+  for(i=0;i<5;i++){s=sw(t*.2+i/5,1);(function(s,i){A(g,1-s,function(){ci(g,lx+ew/2+4+s*34,T+22+i*13,3.6,C.muted)})})(s,i)}
+  /* copper ions arrive at the copper */
+  for(i=0;i<5;i++){s=sw(t*.2+i/5+.37,1);(function(s,i){A(g,min(1,s*3),function(){ci(g,rx-ew/2-4-(1-s)*36,T+22+i*13,3.6,C.accent)})})(s,i)}
+  text(g,'Zinc dissolves',(14+m-22)/2,B+16,C.ink,'center',FB);text(g,'Copper plates out',(m+22+w-14)/2,B+16,C.ink,'center',FB);
+  text(g,'Zn \u2192 Zn\u00B2\u207A + 2e\u207B',(14+m-22)/2,B+32,C.muted,'center');text(g,'Cu\u00B2\u207A + 2e\u207B \u2192 Cu',(m+22+w-14)/2,B+32,C.muted,'center');
+  text(g,'Electrons take the wire. Ions cross the bridge.',m,H-6,C.muted,'center');
+},'A zinc and copper cell in two beakers: zinc dissolves into ions, its electrons travel through the wire and a voltmeter reading 1.10 volts, and copper ions plate onto the copper, while ions in a salt bridge complete the circuit');
+
+/* Soap-like molecules wander alone, then gather into a micelle with tails inside and heads facing the water. */
+R('chem_micelle',214,function(g,w,H,t,C){
+  var N=14,cx=w/2,cy=104,Rm=36,s=sw(t,11),f=ss(.16,.42,s)-ss(.76,.96,s),i;
+  A(g,.14*f,function(){ci(g,cx,cy,Rm-4,C.warm)});
+  for(i=0;i<N;i++){
+    var a=TAU*i/N,hx1=cx+Rm*cos(a),hy1=cy+Rm*sin(a),ta1=a+PI;
+    var hx0=26+rn(i+1)*(w-52)+8*sin(t*.7+i*2.1),hy0=40+rn(i+17)*124+7*cos(t*.6+i*1.3),ta0=ta1+(rn(i+40)-.5)*5+.5*sin(t*.5+i);
+    var hx=hx0+(hx1-hx0)*f,hy=hy0+(hy1-hy0)*f,ta=ta0+(ta1-ta0)*f,L=21,k,p=[];
+    for(k=0;k<=6;k++){var u=k/6,wob=3*sin(u*PI*2+t*2.2+i)*(1-.6*f);p.push([hx+L*u*cos(ta)-wob*sin(ta),hy+L*u*sin(ta)+wob*cos(ta)])}
+    ln(g,p,C.warm,2.6);ci(g,hx,hy,5.2,C.accent);
+  }
+  text(g,f>.5?'Together: tails hide inside, heads face the water':'Apart: each tail forces the water around it into order',w/2,16,C.ink,'center',FB);
+  ci(g,w/2-112,H-12,5,C.accent);text(g,'Head: likes water',w/2-102,H-8,C.muted);
+  ln(g,[[w/2+18,H-12],[w/2+36,H-12]],C.warm,2.6);text(g,'Tail: avoids it',w/2+42,H-8,C.muted);
+},'Molecules with a water-loving head and an oily tail drift separately, then gather into a ball called a micelle with the tails hidden inside and the heads facing the water');
+
+/* Atomic layer deposition: precursor A fills every site and stops, purge, precursor B converts the layer, purge. One layer per cycle. */
+R('chem_ald',222,function(g,w,H,t,C){
+  var P=8.8,cyc=floor(t/P)%4,s=sw(t,P),ph=floor(s*4),u=s*4-ph,n=9,x0=34,x1=w-34,dx=(x1-x0)/(n-1),base=H-44,lh=11,i,j;
+  var top=base-cyc*lh;
+  /* wafer and finished layers */
+  rr(g,16,base,w-32,20,3,C.muted);text(g,'Wafer',w/2,base+14,'#fff','center');
+  for(j=0;j<cyc;j++)for(i=0;i<n;i++)rr(g,x0+i*dx-dx/2+1,base-(j+1)*lh,dx-2,lh-1,2,C.ink);
+  var names=['Pulse A: it bonds to every open site, then stops','Purge: the leftover gas is swept out','Pulse B: it reacts with the A layer, then stops','Purge: one finished layer, ready for the next'];
+  text(g,names[ph],w/2,16,C.ink,'center',FB);
+  /* the layer being built */
+  var aOn=function(i){return ph>0?1:ss(.1+i*.06,.4+i*.06,u)},bOn=function(i){return ph<2?0:ph>2?1:ss(.1+i*.06,.4+i*.06,u)};
+  for(i=0;i<n;i++){
+    var x=x0+i*dx,fa=aOn(i),fb=bOn(i),done=ph===3?ss(.15,.6,u):0;
+    if(done<1){
+      if(fa>0)(function(x,fa){A(g,(1-done),function(){ci(g,x,top-6-(1-fa)*(top-56-rn(i+5)*30),5,C.accent)})})(x,fa);
+      if(fb>0)(function(x,fb){A(g,(1-done),function(){ci(g,x,top-14-(1-fb)*(top-64-rn(i+9)*30),3.8,C.warm)})})(x,fb);
+    }
+    if(done>0)(function(x,done){A(g,done,function(){rr(g,x-dx/2+1,top-lh,dx-2,lh-1,2,C.ink)})})(x,done);
+  }
+  /* leftover gas: floats during a pulse, swept right during the purge */
+  for(i=0;i<6;i++){
+    var isB=ph>=2,gx=30+rn(i+21+(isB?7:0))*(w-60)+6*sin(t*1.7+i*1.9),gy=40+rn(i+33)*44+5*cos(t*1.5+i),al=1;
+    if(ph===1||ph===3){gx+=u*w*.7;al=1-ss(.1,.8,u)}else al=ss(0,.2,u);
+    (function(gx,gy,al,isB){A(g,al,function(){ci(g,gx,gy,isB?3.8:5,isB?C.warm:C.accent)})})(gx,gy,al,isB);
+  }
+  if(ph===1||ph===3)arrow(g,w*.3,32,w*.7,32,C.muted,1.5);
+  ci(g,24,H-9,5,C.accent);text(g,'A',33,H-5,C.muted);ci(g,56,H-9,3.8,C.warm);text(g,'B',64,H-5,C.muted);
+  text(g,'Layers grown: '+(cyc+(ph===3&&u>.4?1:0)),w-18,H-5,C.ink,'right',FB);
+},'An atomic layer deposition cycle: precursor A bonds to every open surface site and stops, the leftover gas is purged, precursor B reacts with that layer and stops, a second purge follows, and exactly one layer has been added');
+
+/* A metal nanoparticle in a light wave: the electron cloud is pushed off the fixed positive ions, pulled back, and overshoots. */
+R('chem_plasmon',214,function(g,w,H,t,C){
+  var cx=w/2,wy=58,cy=134,Rp=28,om=2.4,lam=w*.92,amp=18,i;
+  var E=function(x){return cos(om*t-TAU*(x-cx)/lam)},e0=E(cx),d=11*sin(om*t);
+  text(g,'Light: an electric field swinging up and down',w/2,16,C.ink,'center',FB);
+  /* the light wave, far longer than the particle */
+  ln(g,[[6,wy],[w-6,wy]],C.line,1,[3,4]);
+  fx(g,function(x){return wy-amp*E(x)},6,w-6,C.muted,2);
+  for(i=0;i<9;i++){var x=14+i*(w-28)/8,e=E(x);if(abs(x-cx)>8&&abs(e)>.15)arrow(g,x,wy,x,wy-amp*e,C.muted,1.2)}
+  ci(g,cx,wy-amp*e0,4,C.ink);ln(g,[[cx,wy-amp*e0+6],[cx,cy-Rp-14]],C.ink,1,[2,4]);
+  /* fixed ions */
+  ci(g,cx,cy,Rp,C.paper,C.warm,2);
+  text(g,'+',cx,cy+4,C.warm,'center',FB);for(i=0;i<6;i++){var a=TAU*i/6+.3;text(g,'+',cx+Rp*.6*cos(a),cy+Rp*.6*sin(a)+4,C.warm,'center',FB)}
+  /* electron cloud, displaced */
+  A(g,.5,function(){ci(g,cx,cy+d,Rp,C.accent)});ci(g,cx,cy+d,Rp,null,C.accent,1.5);
+  /* field at the particle */
+  var ax=cx-Rp-24;if(abs(e0)>.08)arrow(g,ax,cy,ax,cy-24*e0,C.ink,2.2);else ci(g,ax,cy,2,C.ink);
+  text(g,'Field on the',ax-12,cy-2,C.ink,'right');text(g,'particle',ax-12,cy+11,C.ink,'right');
+  text(g,'Electron cloud',cx+Rp+12,cy-10+d,C.accent);text(g,'Positive ions, fixed',cx+Rp+12,cy+26,C.warm);
+  text(g,'The bared ions pull the cloud back. It overshoots and rings.',w/2,H-6,C.muted,'center');
+},'A metal nanoparticle sitting in a light wave much longer than itself: the electron cloud is pushed up and down across the fixed positive ions, which pull it back, so the cloud oscillates');
+
+/* Three transistors cut across the channel: the gate touches the channel on one side, three sides, then all four. */
+R('chem_gate',220,function(g,w,H,t,C){
+  var k=floor(t/2.8)%3,pw=(w-16)/3,i,j,by=150;
+  var caps=['Planar: the gate grips one side of the channel','Fin: the gate wraps three sides','Nanosheets: the gate surrounds every sheet'];
+  text(g,caps[k],w/2,16,C.ink,'center',FB);
+  var names=['Planar','FinFET','Gate-all-around'],sides=['1 side','3 sides','4 sides'];
+  for(i=0;i<3;i++)(function(i){
+    var cx=8+pw*(i+.5),hw=min(44,pw/2-6),on=i===k,pu=on?.5+.5*sin(t*5):0;
+    A(g,on?1:.42,function(){
+      if(i===0){
+        rr(g,cx-hw,104,2*hw,68,3,C.line);                       /* silicon body */
+        rr(g,cx-30,104,60,9,0,C.accent);                        /* channel: the top skin */
+        rr(g,cx-30,62,60,36,3,C.ink);                           /* gate */
+        ln(g,[[cx-30,101],[cx+30,101]],C.warm,3+pu*2);          /* oxide */
+      }else if(i===1){
+        rr(g,cx-hw,by,2*hw,22,3,C.line);
+        rr(g,cx-30,50,60,by-50,3,C.ink);                        /* gate draped over the fin */
+        rr(g,cx-8,70,16,by-70+4,0,C.accent);                    /* fin */
+        ln(g,[[cx-9.5,by],[cx-9.5,68.5],[cx+9.5,68.5],[cx+9.5,by]],C.warm,3+pu*2);
+      }else{
+        rr(g,cx-hw,by,2*hw,22,3,C.line);
+        rr(g,cx-32,44,64,by-44,3,C.ink);
+        for(j=0;j<3;j++){rr(g,cx-22,58+j*29,44,13,2,C.accent,C.warm,3+pu*2)}
+      }
+    });
+    text(g,names[i],cx,by+36,on?C.ink:C.muted,'center',FB);text(g,sides[i],cx,by+49,on?C.accent:C.muted,'center');
+  })(i);
+  rr(g,w/2-128,H-13,9,9,2,C.ink);text(g,'Gate',w/2-115,H-5,C.muted);
+  ln(g,[[w/2-74,H-9],[w/2-62,H-9]],C.warm,3);text(g,'Oxide',w/2-57,H-5,C.muted);
+  rr(g,w/2-8,H-13,9,9,0,C.accent);text(g,'Channel, seen end-on',w/2+5,H-5,C.muted);
+},'Three transistor cross-sections: a planar transistor with the gate on one side of the channel, a fin transistor with the gate on three sides, and stacked nanosheets with the gate all the way around each sheet');
+})();
+
+/* ================= six ================= */
+/* Figures for the added Six Sigma lessons: gage repeatability and reproducibility, confidence intervals from repeated
+   samples, the F ratio (between against within), a paired X-bar and R chart, and batch against one-piece flow. */
+(function(){
+'use strict';
+var FIG=window.FIG,K=FIG.kit,text=K.text,arrow=K.arrow,ss=K.sstep,R=K.R,ln=K.ln,rr=K.rr,ci=K.ci,A=K.A,wt=K.wt,tag=K.tag,pp=K.pp,sw=K.sw,rn=K.rn,fx=K.fx,along=K.along,FB=K.FB;
+var abs=Math.abs,min=Math.min,max=Math.max,floor=Math.floor;
+/* a roughly normal number with mean 0 and standard deviation 1, fixed by its index */
+function nz(i){return (rn(i)+rn(i+17.3)+rn(i+41.7)+rn(i+77.1)-2)*1.7320508}
+function centered(seed,n){var e=[],m=0,i;for(i=0;i<n;i++){e.push(nz(seed+i*3));m+=e[i]/n}for(i=0;i<n;i++)e[i]-=m;return e}
+
+/* Three people measure the same part eight times each. First the readings, then the scatter of each person
+   (repeatability), then the gap between their averages (reproducibility). */
+R('six_grr',214,function(g,w,H,t,C){
+  var s=sw(t,13),ph=s<.3?0:s<.65?1:2,k=ph?8:min(8,floor(s/.3*8)+1),cy=100,sd=9,off=[-25,4,23],cols=[.2,.5,.8],nm=['Operator A','Operator B','Operator C'],j,i,xr=w-16;
+  text(g,'One part, measured 8 times by each of three people',w/2,13,C.muted,'center');
+  ln(g,[[8,cy],[w-8,cy]],C.muted,1.4,[5,4]);text(g,'True size',10,cy+15,C.muted);
+  for(j=0;j<3;j++){var cx=w*cols[j],e=centered(j*29+2,8),my=cy+off[j],lo=1e9,hi=-1e9;
+    for(i=0;i<k;i++){var y=my-e[i]*sd,x=cx-24+i*48/7;lo=min(lo,y);hi=max(hi,y);ci(g,x,y,3.6,C.accent)}
+    if(ph===1){var bx=cx+34;ln(g,[[bx-5,lo],[bx,lo],[bx,hi],[bx-5,hi]],C.ink,2)}
+    if(ph===2){ln(g,[[cx-30,my],[cx+30,my]],C.warm,3.5);ln(g,[[cx+30,my],[xr,my]],C.warm,1,[2,3])}
+    text(g,nm[j],cx,H-34,C.ink,'center')}
+  if(ph===2){arrow(g,xr,cy,xr,cy+off[0]+3,C.warm,2);arrow(g,xr,cy,xr,cy+off[2]-3,C.warm,2)}
+  text(g,ph===0?'Each reading is the true size plus gauge error':ph===1?'Repeatability: one person’s scatter on one part':'Reproducibility: the gap between people’s averages',w/2,H-8,ph===2?C.warm:C.ink,'center',FB);
+},'Three operators measure the same part eight times each: the scatter within one operator is repeatability, the gap between operator averages is reproducibility');
+
+/* Twenty samples from the same process, each with its 95 percent interval. One interval in twenty misses the true mean. */
+R('six_ci',240,function(g,w,H,t,C){
+  var n=20,s=sw(t,15),k=min(n,floor(s*1.3*n)+1),cx=w/2,top=30,row=8.6,u=w*.088,miss=0,i;
+  text(g,'True process mean',cx,13,C.ink,'center',FB);ln(g,[[cx,19],[cx,top+n*row]],C.ink,1.6,[5,4]);
+  for(i=0;i<k;i++){var z=nz(i*7+312),wf=.85+.3*rn(i*3+317),h=1.96*wf*u,out=abs(z)>1.96*wf,x=cx+z*u,y=top+i*row+4,col=out?C.bad:C.accent;if(out)miss++;
+    ln(g,[[x-h,y],[x+h,y]],col,out?3:2);ln(g,[[x-h,y-3],[x-h,y+3]],col,2);ln(g,[[x+h,y-3],[x+h,y+3]],col,2);ci(g,x,y,2.8,col)}
+  text(g,k+(k===1?' sample, ':' samples, ')+miss+(miss===1?' interval misses':' intervals miss')+' the true mean',cx,H-24,miss?C.bad:C.ink,'center',FB);
+  text(g,'Each bar is a 95% interval from a fresh sample',cx,H-7,C.muted,'center');
+},'Twenty confidence intervals from twenty samples of the same process: nineteen cover the true mean and one misses');
+
+/* Three groups whose means slide apart and back. The scatter inside each group stays the same, so F grows with the separation. */
+R('six_anova',214,function(g,w,H,t,C){
+  var n=7,cols=[.2,.5,.8],shape=[-1,.15,.85],nm=['Machine A','Machine B','Machine C'],cy=88,sd=9,D=2+22*ss(.08,.92,pp(t,11)),ssw=0,ssb=0,j,i;
+  ln(g,[[8,cy],[w-8,cy]],C.muted,1.4,[5,4]);
+  for(j=0;j<3;j++){var cx=w*cols[j],e=centered(j*31+5,n),my=cy-shape[j]*D;ssb+=n*shape[j]*shape[j]*D*D;
+    for(i=0;i<n;i++){ssw+=e[i]*e[i]*sd*sd;ci(g,cx-21+i*7,my-e[i]*sd,3.4,C.accent)}
+    ln(g,[[cx-30,my],[cx+30,my]],C.ink,3);
+    if(abs(my-cy)>7)arrow(g,cx+38,cy,cx+38,my+(my<cy?2:-2),C.warm,2);
+    text(g,nm[j],cx,H-52,C.ink,'center')}
+  var F=(ssb/2)/(ssw/(3*(n-1))),big=F>3.55;
+  text(g,'Dashed line: grand mean.  Bars: group means.',w/2,13,C.muted,'center');
+  text(g,'F = '+(F<10?F.toFixed(1):F.toFixed(0)),w/2,H-28,big?C.warm:C.ink,'center','700 17px -apple-system, BlinkMacSystemFont, sans-serif');
+  text(g,big?'The means differ by more than the noise explains':'The means differ no more than noise would make them',w/2,H-8,C.ink,'center');
+},'Dot plots of three groups whose means slide apart: the F ratio compares the spread between group means with the scatter inside the groups');
+
+/* Sixteen subgroups of five. Top: the raw parts. Middle: the mean of each subgroup. Bottom: its range.
+   A shift in the mean trips the X-bar chart only, a growth in spread trips the R chart only. */
+R('six_xbarr',272,function(g,w,H,t,C){
+  var n=16,k=min(n,floor(sw(t,17)*20)+1),L=12,Rr=w-12,dx=(Rr-L)/n,c1=50,s1=6.5,c2=138,s2=15,b3=250,s3=6,ucl=1.342,ru=4.918,rbar=2.326,pm=[],pr=[],j,i;
+  text(g,'Five parts per subgroup',L,11,C.muted);text(g,'X-bar: the mean of each five',L,98,C.muted);text(g,'R: the range of each five',L,194,C.muted);
+  ln(g,[[L,c1],[Rr,c1]],C.line,1);
+  ln(g,[[L,c2],[Rr,c2]],C.muted,1);[-1,1].forEach(function(d){ln(g,[[L,c2-d*ucl*s2],[Rr,c2-d*ucl*s2]],C.bad,1.4,[6,4])});text(g,'UCL',Rr,c2-ucl*s2-4,C.bad,'right');text(g,'LCL',Rr,c2+ucl*s2+12,C.bad,'right');
+  ln(g,[[L,b3],[Rr,b3]],C.ink,1.2);ln(g,[[L,b3-rbar*s3],[Rr,b3-rbar*s3]],C.muted,1);ln(g,[[L,b3-ru*s3],[Rr,b3-ru*s3]],C.bad,1.4,[6,4]);text(g,'UCL',L+2,b3-ru*s3-4,C.bad);
+  for(j=0;j<k;j++){var x=L+(j+.5)*dx,sh=j>=8&&j<=10?1.8:0,sp=j>=13?2.3:1,m=0,lo=1e9,hi=-1e9;
+    for(i=0;i<5;i++){var v=sh+sp*nz(j*11+i*5+5082);m+=v/5;lo=min(lo,v);hi=max(hi,v);A(g,.55,function(){ci(g,x,c1-max(-5.2,min(5.2,v))*s1,2.4,C.accent)})}
+    ln(g,[[x-5,c1-m*s1],[x+5,c1-m*s1]],C.ink,2);pm.push([x,c2-m*s2,abs(m)>ucl]);pr.push([x,b3-(hi-lo)*s3,hi-lo>ru])}
+  ln(g,pm,C.accent,1.8);ln(g,pr,C.accent,1.8);
+  pm.forEach(function(q){ci(g,q[0],q[1],q[2]?5:3.4,q[2]?C.bad:C.accent)});pr.forEach(function(q){ci(g,q[0],q[1],q[2]?5:3.4,q[2]?C.bad:C.accent)});
+  text(g,k<=8?'Stable: both charts stay inside their limits':k<=13?'The mean shifted: X-bar signals, R stays quiet':'The spread grew: the R chart signals',w/2,H-7,k<=8?C.ink:C.bad,'center',FB);
+},'Sixteen subgroups of five parts with their X-bar chart and R chart: a shift in the mean trips the X-bar chart, a growth in spread trips the R chart');
+
+/* Five parts through three one-minute operations, twice: moved as a batch, and moved one at a time. */
+R('six_batch',228,function(g,w,H,t,C){
+  var T=sw(t,20)*20,m=min(16.5,T),sx=[w*.2,w*.45,w*.7],ox=w-18,nm=['Op 1','Op 2','Op 3'],B=5;
+  function lane(y0,title,flow,first,all){
+    var cy=y0+50,done=0,busy=[0,0,0],P=[],i,j;
+    for(i=0;i<B;i++){var st,loc,x,y,col;
+      if(flow){if(m<i){x=sx[0]-30;y=cy-15+i*7.5;col=C.muted}else if(m<i+3){st=floor(m-i);busy[st]=1;x=sx[st];y=cy;col='#fff'}else{done++;x=ox;y=cy-15+i*7.5;col=C.good}}
+      else{st=min(3,floor(m/B));loc=m-B*st;
+        if(st>=3||(st===2&&loc>=i+1)){done++;x=ox;y=cy-15+i*7.5;col=C.good}
+        else if(loc<i){x=sx[st]-30;y=cy-15+i*7.5;col=C.muted}
+        else if(loc<i+1){busy[st]=1;x=sx[st];y=cy;col='#fff'}
+        else{x=sx[st]+30;y=cy-15+i*7.5;col=C.warm}}
+      P.push([x,y,col])}
+    text(g,title,8,y0+12,C.ink,'left',FB);
+    for(j=0;j<3;j++){rr(g,sx[j]-17,cy-13,34,26,6,busy[j]?C.accent:C.paper,C.ink,1.5);text(g,nm[j],sx[j],cy-19,C.muted,'center')}
+    P.forEach(function(q){ci(g,q[0],q[1],3.5,q[2])});
+    text(g,'Done',ox,cy-24,C.muted,'center');
+    text(g,m<first?'No finished part yet':m<all?'First part out at minute '+first:'First out: minute '+first+'.  All five: minute '+all,8,cy+34,m<first?C.muted:C.ink);
+    return done}
+  text(g,'Minute '+floor(m),w-8,12,C.ink,'right',FB);
+  lane(4,'Batch of five',false,11,15);
+  ln(g,[[8,106],[w-8,106]],C.line,1);
+  lane(108,'One piece at a time',true,3,7);
+  text(g,'Same machines, same work. Only the batch size differs.',w/2,H-7,C.muted,'center');
+},'Five parts go through three one-minute operations. Moved as a batch, the first finished part appears at minute 11 and the last at 15. Moved one at a time, the first appears at minute 3 and the last at 7.');
+})();
+
+/* ================= fin ================= */
+/* Figures for the added Finance lessons: risk pooling, bond duration as a balance point, and a start-up sale waterfall. */
+(function(){
+'use strict';
+var FIG=window.FIG,K=FIG.kit,text=K.text,arrow=K.arrow,ss=K.sstep,R=K.R,ln=K.ln,rr=K.rr,ci=K.ci,A=K.A,wt=K.wt,tag=K.tag,pp=K.pp,sw=K.sw,rn=K.rn,fx=K.fx,along=K.along,FB=K.FB;
+var min=Math.min,max=Math.max,floor=Math.floor,sqrt=Math.sqrt,pow=Math.pow;
+function commas(n){n=Math.round(n);var s=String(Math.abs(n)),o='';while(s.length>3){o=','+s.slice(-3)+o;s=s.slice(0,-3)}return (n<0?'\u2212':'')+s+o}
+
+/* ---------- risk pooling: the same odds in a pool of 10 and a pool of 400 ---------- */
+R('fin_pool',214,function(g,w,H,t,C){
+  var cols=40,rows=10,YEARS=36,per=1.0,tt=((t%(YEARS*per))+YEARS*per)%(YEARS*per),yr=floor(tt/per),f=tt/per-yr,L=10,cw=(w-2*L)/cols,ch=8,gy=24,i,k;
+  function burns(y,i){return rn(y*457+i*13+5)<0.03}
+  function count(y,n){var c=0;for(var j=0;j<n;j++)if(burns(y,j))c++;return c}
+  text(g,'400 houses. Each year about 3 in 100 burn.',L,14,C.ink,'left',FB);
+  for(i=0;i<cols*rows;i++){var cx=L+floor(i/rows)*cw,cy=gy+(i%rows)*ch,hit=burns(yr,i);
+    rr(g,cx+1,cy+1,cw-2,ch-2,1.5,hit?C.bad:C.line);
+    if(hit)A(g,.35*(1-f),function(){rr(g,cx-2,cy-2,cw+4,ch+4,3,C.bad)})}
+  rr(g,L-1,gy-1,cw+2,rows*ch+2,3,null,C.accent,2);
+  text(g,'Year '+(yr+1),w-L,14,C.muted,'right');
+  var top=gy+rows*ch+34,base=H-26,pw=(w-2*L-18)/2,N=12,sc=(base-top)/40000;
+  [[10,'Pool of 10 (boxed)'],[400,'Pool of 400']].forEach(function(p,j){var x0=L+j*(pw+18),bw=pw/N;
+    text(g,p[1],x0,top-18,j?C.accent:C.ink,'left',FB);
+    ln(g,[[x0,base],[x0+pw,base]],C.line,1.5);
+    for(k=0;k<N;k++){var y=yr-(N-1)+k,cost=count(y,p[0])*200000/p[0],h=min(base-top+8,cost*sc)*(y===yr?ss(0,.5,f):1);
+      if(cost>0)rr(g,x0+k*bw+2,base-h,bw-4,h,2,j?C.accent:C.warm);else rr(g,x0+k*bw+2,base-1.5,bw-4,1.5,0,C.muted)}
+    ln(g,[[x0,base-6000*sc],[x0+pw,base-6000*sc]],C.muted,1.2,[4,3]);
+    var now=count(yr,p[0])*200000/p[0];text(g,'This year: '+commas(now)+' each',x0,top-5,C.muted)});
+  text(g,'Dashed: the long-run average, 6,000 a member a year.',w/2,H-6,C.muted,'center');
+},'Four hundred houses with a few burning at random each year. The cost per member swings wildly in a pool of ten and barely moves in a pool of four hundred.');
+
+/* ---------- bond duration: the balance point of the discounted payments ---------- */
+R('fin_duration',204,function(g,w,H,t,C){
+  var y=.02+.07*pp(t,12),n=10,c=50,F=1000,L=26,X=function(u){return L+u/n*(w-2*L)},by=112,P=0,S=0,i,pv=[];
+  for(i=1;i<=n;i++){var cf=c+(i===n?F:0),v=cf/pow(1+y,i);pv.push(v);P+=v;S+=i*v}
+  var D=S/P;
+  text(g,'Yield '+(y*100).toFixed(1)+'%',L-16,16,C.ink,'left',FB);text(g,'Price '+commas(P),w-L+16,16,C.ink,'right',FB);
+  rr(g,L-10,by,w-2*L+20,4,2,C.ink);
+  for(i=1;i<=n;i++){var r=23*sqrt(pv[i-1]/1050),r0=23*sqrt((c+(i===n?F:0))/1050);
+    ci(g,X(i),by-r0-1,r0,null,C.line,1.2);
+    A(g,.85,function(){ci(g,X(i),by-r-1,r,i===n?C.accent:C.warm)});
+    text(g,String(i),X(i),by+38,C.muted,'center')}
+  text(g,'Years',L-16,by+38,C.muted,'left');
+  var dx=X(D);g.fillStyle=C.bad;g.beginPath();g.moveTo(dx,by+5);g.lineTo(dx-9,by+21);g.lineTo(dx+9,by+21);g.closePath();g.fill();
+  text(g,'Balance point: '+D.toFixed(1)+' years. That is the duration.',w/2,by+58,C.ink,'center',FB);
+  text(g,'Discs: each payment’s value today. Rings: its face amount.',w/2,H-20,C.muted,'center');
+  text(g,'A higher yield shrinks the late payments most.',w/2,H-6,C.muted,'center');
+},'Ten bond payments drawn as discs on a beam, sized by present value. As the yield rises the discs shrink, the late ones most, and the balance point, which is the duration, moves earlier.');
+
+/* ---------- start-up sale: who gets paid as the sale price changes ---------- */
+R('fin_waterfall',214,function(g,w,H,t,C){
+  var E=200*pp(t,14),inv=E<=40?E:(E<=100?40:.4*E),com=E-inv,L=12,W=w-2*L,you=.001/.6*com*1e6;
+  text(g,'Sale price '+Math.round(E)+'M',L,15,C.ink,'left',FB);text(g,'Your 0.1%: '+commas(you),w-L,15,C.accent,'right',FB);
+  rr(g,L,23,W,18,5,null,C.line,1.2);
+  if(inv>0.3)rr(g,L,23,W*inv/200,18,5,C.warm);if(com>0.3)rr(g,L+W*inv/200,23,W*com/200,18,5,C.accent);
+  text(g,'Investors (preferred) '+Math.round(inv)+'M',L,56,C.warm);text(g,'Common '+Math.round(com)+'M',w-L,56,C.accent,'right');
+  var x0=L+30,x1=w-L-4,yb=H-44,yt=72,X=function(e){return x0+e/200*(x1-x0)},Y=function(v){return yb-v/120*(yb-yt)};
+  ln(g,[[x0,yt],[x0,yb],[x1,yb]],C.ink,1.2);
+  [[40,'40M'],[100,'100M'],[200,'200M']].forEach(function(q){ln(g,[[X(q[0]),yb],[X(q[0]),yt]],C.line,1,[3,4]);text(g,q[1],X(q[0]),yb+13,C.muted,'center')});
+  text(g,'0',x0-5,yb+4,C.muted,'right');text(g,'120M',x0-5,Y(120)+4,C.muted,'right');
+  ln(g,[[X(0),Y(0)],[X(100),Y(60)]],C.muted,1.4,[5,4]);text(g,'60% of the price',X(3),Y(60),C.muted,'left');
+  ln(g,[[X(0),Y(0)],[X(40),Y(0)],[X(100),Y(60)],[X(200),Y(120)]],C.accent,2.6);
+  ci(g,X(E),Y(com),5,C.ink);
+  text(g,'What common receives',X(198),Y(38),C.accent,'right');
+  text(g,E<=40?'Under 40M: investors are repaid first.':E<=100?'40M to 100M: common gets what is left over.':'Over 100M: investors convert and take 40%.',w/2,H-6,C.ink,'center');
+},'A company sale price sweeping from zero to 200 million. Investors with a 40 million preference are repaid first, so common shareholders receive nothing below 40 million and less than their percentage until 100 million.');
+})();
